@@ -7,7 +7,8 @@ export const milkSchema = z.object({ ...base, date: z.string().min(1), cowId: z.
 export const eventSchema = z.object({ ...base, cowId: z.string().default(''), kind: z.string().min(1), date: z.string().min(1), dueDate: z.string().default(''), detail: z.string().default(''), medicine: z.string().default(''), cost: z.number().nonnegative().default(0), done: z.boolean().default(false), penId: z.string().default('') });
 export const ingredientSchema = z.object({ ...base, name: z.string().min(1), stock: z.number().nonnegative(), price: z.number().nonnegative(), category: z.string().default('علوفه') });
 export const rationSchema = z.object({ ...base, name: z.string().min(1), penId: z.string().default(''), date: z.string().min(1), items: z.array(z.object({ ingredientId: id, kg: z.number().positive() })).min(1) });
-export const farmSchema = z.object({ version: z.literal(1), revision: z.number().int().nonnegative().default(0), cattle: z.array(cattleSchema), pens: z.array(penSchema), milk: z.array(milkSchema), events: z.array(eventSchema), ingredients: z.array(ingredientSchema), rations: z.array(rationSchema), imports: z.array(z.string()).default([]), sources: z.array(z.unknown()).default([]), activity: z.array(z.object({ id, text: z.string(), date: z.string() })).default([]), settings: z.object({ farmName: z.string().default('مزرعه زارع'), milkPrice: z.number().nonnegative().default(0) }).default({ farmName: 'مزرعه زارع', milkPrice: 0 }) });
+export const stockMovementSchema = z.object({ ...base, ingredientId: id, date: z.string().min(1), kind: z.enum(['ورود','مصرف','اصلاح']), quantity: z.number().nonnegative(), unitPrice: z.number().nonnegative().default(0), notes: z.string().default('') });
+export const farmSchema = z.object({ version: z.literal(1), revision: z.number().int().nonnegative().default(0), cattle: z.array(cattleSchema), pens: z.array(penSchema), milk: z.array(milkSchema), events: z.array(eventSchema), ingredients: z.array(ingredientSchema), rations: z.array(rationSchema), stockMovements: z.array(stockMovementSchema).default([]), imports: z.array(z.string()).default([]), sources: z.array(z.unknown()).default([]), activity: z.array(z.object({ id, text: z.string(), date: z.string() })).default([]), settings: z.object({ farmName: z.string().default('مزرعه زارع'), milkPrice: z.number().nonnegative().default(0) }).default({ farmName: 'مزرعه زارع', milkPrice: 0 }) });
 export type Farm = z.infer<typeof farmSchema>;
 export type Cow = z.infer<typeof cattleSchema>;
 export type Pen = z.infer<typeof penSchema>;
@@ -15,6 +16,7 @@ export type Milk = z.infer<typeof milkSchema>;
 export type Event = z.infer<typeof eventSchema>;
 export type Ingredient = z.infer<typeof ingredientSchema>;
 export type Ration = z.infer<typeof rationSchema>;
+export type StockMovement = z.infer<typeof stockMovementSchema>;
 export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'نامشخص'];
 export const reproductiveKinds = ['تلقیح', 'تست آبستنی', 'خشک‌کردن', 'زایش'];
 export const healthKinds = ['درمان', 'معاینه', 'واکسیناسیون'];
@@ -31,6 +33,7 @@ export function validateFarm(input: unknown): Farm {
  for (const m of f.milk) if(m.cowId && !f.cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
  for (const e of f.events) { if(e.cowId && !f.cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !f.pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
  for (const r of f.rations) { if(r.penId && !f.pens.some(p=>p.id===r.penId)) throw new Error('بهاربند جیره پیدا نشد'); for(const i of r.items) if(!f.ingredients.some(x=>x.id===i.ingredientId)) throw new Error('ماده خوراک جیره پیدا نشد'); }
+ for (const m of f.stockMovements) if(!f.ingredients.some(i=>i.id===m.ingredientId)) throw new Error('ماده خوراک گردش انبار پیدا نشد');
  const slots = new Set<string>(); for(const m of f.milk) { const key = `${m.date}|${m.cowId}|${m.session}`; if(slots.has(key)) throw new Error('رکورد شیر برای این روز و نوبت تکراری است'); slots.add(key); }
  return f;
 }
