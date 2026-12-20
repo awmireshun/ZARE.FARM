@@ -48,7 +48,7 @@ describe("legacy ZARE migration seed", () => {
 describe("per-cow milk trend", () => {
   it("uses detailed milkings instead of adding a daily total twice", () => {
     const farm = emptyFarm();
-    farm.cattle.push({ id: "cow-1", tag: "1", name: "", breed: "هلشتاین", sex: "ماده", birthDate: "", lastCalvingDate: "", priorCalvings: 0, group: "پرتولید", penId: "", pregnancy: "نامشخص", notes: "", archived: false });
+    farm.cattle.push({ id: "cow-1", tag: "1", name: "", breed: "هلشتاین", sex: "ماده", birthDate: "", lastCalvingDate: "", priorCalvings: 0, exitDate:"", exitReason:"", exitDestination:"", exitPrice:0, exitDocumentName:"", exitDocumentType:"", exitDocumentData:"", group: "پرتولید", penId: "", pregnancy: "نامشخص", notes: "", archived: false });
     farm.milk.push(
       { id: "m1", cowId: "cow-1", date: "2026-12-01", session: "کل روز", liters: 30, notes: "" },
       { id: "m2", cowId: "cow-1", date: "2026-12-01", session: "صبح", liters: 12, notes: "" },
