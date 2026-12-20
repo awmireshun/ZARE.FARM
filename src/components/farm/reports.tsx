@@ -24,8 +24,8 @@ export function Reports(){
  const treatment=farm.events.reduce((s,e)=>s+e.cost,0);
  const otherExpenses=farm.expenses.reduce((s,e)=>s+e.amount,0);
  const purchaseRows=farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید'));
- const cashPurchases=purchaseRows.filter(x=>x.paymentTerm==='نقدی').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
- const deferredPurchases=purchaseRows.filter(x=>x.paymentTerm!=='نقدی').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
+ const cashPurchases=purchaseRows.filter(x=>x.paymentTerm==='نقدی'||x.paymentStatus==='تسویه‌شده').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
+ const deferredPurchases=purchaseRows.filter(x=>x.paymentStatus==='بدهی باز').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
  const costs=treatment+otherExpenses+cashPurchases;
  const balance=recordedSales-costs;
  const exportCsv=(rows:Record<string,unknown>[],headers:string[],filename:string)=>void deliverFile(new Blob([String.fromCharCode(65279)+Papa.unparse({fields:headers,data:rows})],{type:'text/csv;charset=utf-8'}),filename);
@@ -33,7 +33,7 @@ export function Reports(){
   ...farm.sales.map(x=>({id:x.id,date:x.date,type:'فروش شیر',description:x.buyer||'خریدار ثبت‌نشده',amount:x.liters*x.pricePerLiter,detail:`${num(x.liters)} لیتر × ${num(x.pricePerLiter)} تومان`})),
   ...farm.expenses.map(x=>({id:x.id,date:x.date,type:'هزینه',description:x.category,amount:-x.amount,detail:x.notes||'—'})),
   ...farm.events.filter(x=>x.cost>0).map(x=>({id:x.id,date:x.date,type:'هزینه درمان',description:x.kind,amount:-x.cost,detail:x.detail||x.medicine||'—'})),
-  ...farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید')).map(x=>({id:x.id,date:x.date,type:'خرید خوراک',description:farm.ingredients.find(i=>i.id===x.ingredientId)?.name||'ماده خوراک',amount:-(x.quantity*x.unitPrice),detail:`${num(x.quantity)} کیلوگرم × ${num(x.unitPrice)} تومان • ${x.supplier||'تأمین‌کننده ثبت‌نشده'} • ${x.paymentTerm}`})),
+  ...purchaseRows.map(x=>({id:x.id,date:x.paymentStatus==='تسویه‌شده'&&x.paymentTerm!=='نقدی'?(x.settledDate||x.date):x.date,type:x.paymentStatus==='بدهی باز'?'خرید اعتباری (تعهد پرداخت)':'خرید خوراک',description:farm.ingredients.find(i=>i.id===x.ingredientId)?.name||'ماده خوراک',amount:x.paymentStatus==='بدهی باز'?0:-(x.quantity*x.unitPrice),detail:`${num(x.quantity)} کیلوگرم × ${num(x.unitPrice)} تومان • ${x.supplier||'تأمین‌کننده ثبت‌نشده'} • ${x.paymentTerm} • ${x.paymentStatus}`})),
   ...farm.rations.filter(x=>x.penId).map(x=>({id:x.id,date:x.date,type:'ارزش خوراک مصرفی (غیرنقدی)',description:x.name,amount:-rationCost(farm,x).cost,detail:farm.pens.find(p=>p.id===x.penId)?.name||'فرمول بدون بهاربند'})),
  ].sort((a,b)=>b.date.localeCompare(a.date));
  return <><PageHeader title="گزارش‌های مزرعه" subtitle="فروش و هزینه واقعی ثبت‌شده در کنار ارزش تخمینی تولید."/>
