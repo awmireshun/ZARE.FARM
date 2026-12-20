@@ -26,7 +26,7 @@ export function Reports(){
  const treatment=farm.events.reduce((s,e)=>s+e.cost,0);
  const otherExpenses=farm.expenses.reduce((s,e)=>s+e.amount,0);
  const purchaseRows=farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید'));
- const cashPurchases=purchaseRows.filter(x=>x.paymentTerm==='نقدی'||x.paymentStatus==='تسویه‌شده').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
+ const cashPurchases=purchaseRows.filter(x=>x.paymentStatus==='تسویه‌شده').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
  const deferredPurchases=purchaseRows.filter(x=>x.paymentStatus==='بدهی باز').reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
  const costs=treatment+otherExpenses+cashPurchases;
  const balance=recordedSales+exitProceeds-costs;
