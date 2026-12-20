@@ -83,7 +83,7 @@ export async function undoFarm(expectedRevision:number):Promise<{farm:Farm;canUn
 
 export async function redoFarm(expectedRevision:number):Promise<{farm:Farm;canUndo:boolean;canRedo:boolean}|null>{
  const db=await database();
- const tx=db.transaction(['state','history','future'],'readwrite');
+ const tx=db.transaction(['state','safety','history','future'],'readwrite');
  const state=tx.objectStore('state');
  const current=await state.get('farm') as Farm|undefined;
  if(!current||current.revision!==expectedRevision){tx.abort();throw new Error('داده در پنجره دیگری تغییر کرده؛ صفحه را تازه‌سازی کنید.');}
