@@ -22,7 +22,6 @@ export type Ingredient = z.infer<typeof ingredientSchema>;
 export type Ration = z.infer<typeof rationSchema>;
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
-export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
 export type Sale = z.infer<typeof saleSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
 export type Staff = z.infer<typeof staffSchema>;
