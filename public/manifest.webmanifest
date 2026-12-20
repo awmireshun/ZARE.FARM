@@ -12,10 +12,16 @@
   "theme_color": "#12634c",
   "icons": [
     {
+      "src": "/ZARE.FARM/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
       "src": "/ZARE.FARM/apple-touch-icon.png",
-      "sizes": "192x192",
+      "sizes": "180x180",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
