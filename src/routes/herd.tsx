@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Herd } from '@/components/farm/herd';
+export const Route=createFileRoute('/herd')({validateSearch:(s:Record<string,unknown>):{q?:string;status?:string}=>({...(typeof s['q']==='string'?{q:s['q']}:{}),...(typeof s['status']==='string'?{status:s['status']}: {})}),head:()=>({meta:[{title:'مدیریت گله | Zare Farm'},{name:'description',content:'مدیریت گله در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'مدیریت گله | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Herd});
