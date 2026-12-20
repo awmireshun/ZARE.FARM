@@ -307,6 +307,14 @@ describe("validated cattle import mapping", () => {
     expect(result.cattle[0]?.group).toBe("پرتولید");
   });
 
+  it("creates the unknown pen during validation when importing into a brand-new empty farm", () => {
+    const farm = emptyFarm();
+    const result = mapRows([{ tag: "243" }], "first-import", {}, farm);
+    expect(result.errors).toEqual([]);
+    const normalized = validateFarm({ ...farm, cattle: result.cattle });
+    expect(normalized.cattle[0]?.penId).toBe(normalized.pens.find(p => p.name === "نامشخص")?.id);
+  });
+
   it("assigns imported cattle without a pen to the named unknown pen", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "unknown", name: "نامشخص" }));
