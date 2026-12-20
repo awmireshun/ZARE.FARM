@@ -34,16 +34,14 @@ jobs:
         run: |
           set -eux
           test -d .output/public
-          echo "Generated HTML files:"
-          find .output/public -type f -name '*.html' -print
-          INDEX_FILE="$(find .output/public -type f -name 'index.html' -print -quit)"
-          if [ -z "$INDEX_FILE" ]; then
-            echo "No index.html was generated in .output/public"
+          if [ -f .output/public/_shell.html ]; then
+            cp .output/public/_shell.html .output/public/index.html
+          elif [ -f .output/public/index.html ]; then
+            test -s .output/public/index.html
+          else
+            echo "No SPA shell was generated."
             find .output/public -maxdepth 4 -type f | head -150
             exit 1
-          fi
-          if [ "$INDEX_FILE" != ".output/public/index.html" ]; then
-            cp "$INDEX_FILE" .output/public/index.html
           fi
           cp .output/public/index.html .output/public/404.html
           if [ -f dist/client/sw.js ]; then cp dist/client/sw.js .output/public/sw.js; fi
