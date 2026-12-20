@@ -30,7 +30,7 @@ export const emptyFarm = (): Farm => farmSchema.parse({ version: 1, cattle: [], 
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 export const uid = () => crypto.randomUUID();
 export const num = (n: number) => new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(n);
-export const dateLabel = (date: string) => { if (!date) return '—'; const d = new Date(date); return Number.isNaN(d.getTime()) ? date : new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', year: 'numeric' }).format(d); };
+export const dateLabel = (date: string) => { if (!date) return '—'; const d = new Date(date.length===10 ? date+'T12:00:00' : date); return Number.isNaN(d.getTime()) ? date : new Intl.DateTimeFormat('fa-IR', { month: 'short', day: 'numeric', year: 'numeric' }).format(d); };
 export const normalizeTag = (s: string) => s.trim().replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase();
 export function validateFarm(input: unknown): Farm {
  const f = farmSchema.parse(input);
