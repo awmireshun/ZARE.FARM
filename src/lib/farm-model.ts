@@ -27,7 +27,7 @@ export type Expense = z.infer<typeof expenseSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'گوساله نر', 'پرواری', 'نامشخص'];
 export const reproductiveKinds = ['تلقیح', 'تست آبستنی', 'خشک‌کردن', 'زایش'];
-export const healthKinds = ['درمان', 'معاینه', 'واکسیناسیون'];
+export const healthKinds = ['درمان', 'معاینه', 'واکسیناسیون', 'پروتکل درمانی', 'PGF / پروستاگلاندین', 'پیگیری دامپزشکی'];
 export const emptyFarm = (): Farm => farmSchema.parse({ version: 1, cattle: [], pens: [], milk: [], events: [], ingredients: [], rations: [] });
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 export const uid = () => crypto.randomUUID();
