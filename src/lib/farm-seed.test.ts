@@ -197,3 +197,14 @@ describe("iPhone reminder calendar export", () => {
     expect(calendar).not.toContain("UID:past@zarefarm");
   });
 });
+
+
+describe("undo history limit", () => {
+  it("keeps the most recent 30 snapshots", () => {
+    const snapshots = Array.from({ length: 35 }, (_, revision) => ({ ...emptyFarm(), revision }));
+    const history = snapshots.reduce((stack, snapshot) => pushFarmHistory(stack, snapshot), [] as ReturnType<typeof emptyFarm>[]);
+    expect(history).toHaveLength(30);
+    expect(history[0]?.revision).toBe(5);
+    expect(history.at(-1)?.revision).toBe(34);
+  });
+});
