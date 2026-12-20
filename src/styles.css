@@ -202,3 +202,18 @@
 .zare-cover-inner small{color:#c6a15b;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:5px}
 @keyframes zare-cover-in{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.zare-launch-cover{animation:none}}
+
+/* Distinct dashboard herd categories; entry screens unchanged. */
+.herd-overview .herd-stat-total .herd-stat-icon{background:#e5e7eb;color:#374151}
+.herd-overview .herd-stat-milk .herd-stat-icon{background:#dcfce7;color:#15803d}
+.herd-overview .herd-stat-pregnant .herd-stat-icon{background:#ede9fe;color:#7c3aed}
+.herd-overview .herd-stat-open .herd-stat-icon{background:#ffedd5;color:#c2410c}
+.herd-overview .herd-stat-calf .herd-stat-icon{background:#fef3c7;color:#a16207}
+.herd-overview .herd-stat-male .herd-stat-icon{background:#dbeafe;color:#1d4ed8}
+.herd-overview .herd-stat-female .herd-stat-icon{background:#fce7f3;color:#be185d}
+.herd-overview .herd-stat-pens .herd-stat-icon{background:#ccfbf1;color:#0f766e}
+.herd-overview .age-band-0{background:#2563eb}
+.herd-overview .age-band-1{background:#0d9488}
+.herd-overview .age-band-2{background:#9333ea}
+.herd-overview .age-band-3{background:#d97706}
+.herd-overview .age-band-4{background:#64748b}
