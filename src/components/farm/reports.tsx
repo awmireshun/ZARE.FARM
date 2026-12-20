@@ -31,7 +31,7 @@ export function Reports(){
   ...farm.sales.map(x=>({id:x.id,date:x.date,type:'فروش شیر',description:x.buyer||'خریدار ثبت‌نشده',amount:x.liters*x.pricePerLiter,detail:`${num(x.liters)} لیتر × ${num(x.pricePerLiter)} تومان`})),
   ...farm.expenses.map(x=>({id:x.id,date:x.date,type:'هزینه',description:x.category,amount:-x.amount,detail:x.notes||'—'})),
   ...farm.events.filter(x=>x.cost>0).map(x=>({id:x.id,date:x.date,type:'هزینه درمان',description:x.kind,amount:-x.cost,detail:x.detail||x.medicine||'—'})),
-  ...farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید')).map(x=>({id:x.id,date:x.date,type:'خرید خوراک',description:farm.ingredients.find(i=>i.id===x.ingredientId)?.name||'ماده خوراک',amount:-(x.quantity*x.unitPrice),detail:`${num(x.quantity)} کیلوگرم × ${num(x.unitPrice)} تومان`})),
+  ...farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید')).map(x=>({id:x.id,date:x.date,type:'خرید خوراک',description:farm.ingredients.find(i=>i.id===x.ingredientId)?.name||'ماده خوراک',amount:-(x.quantity*x.unitPrice),detail:`${num(x.quantity)} کیلوگرم × ${num(x.unitPrice)} تومان • ${x.supplier||'تأمین‌کننده ثبت‌نشده'} • ${x.paymentTerm}`})),
   ...farm.rations.filter(x=>x.penId).map(x=>({id:x.id,date:x.date,type:'ارزش خوراک مصرفی (غیرنقدی)',description:x.name,amount:-rationCost(farm,x).cost,detail:farm.pens.find(p=>p.id===x.penId)?.name||'فرمول بدون بهاربند'})),
  ].sort((a,b)=>b.date.localeCompare(a.date));
  return <><PageHeader title="گزارش‌های مزرعه" subtitle="فروش و هزینه واقعی ثبت‌شده در کنار ارزش تخمینی تولید."/>
