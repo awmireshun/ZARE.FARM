@@ -6,7 +6,7 @@ const persianDateCache=new Map<number,Map<string,string>>();
 const latinDigits=(value:string)=>value.replace(/[۰-۹٠-٩]/g,d=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(d)%10));
 export function normalizeImportedDate(value:string):string {
  const raw=latinDigits(value.trim());
- const match=/^(\\d{4})[\\/-](\\d{1,2})[\\/-](\\d{1,2})$/.exec(raw);
+ const match=/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(raw);
  if(!match)return raw;
  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
  if(year>=1700)return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
