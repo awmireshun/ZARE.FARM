@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cattleSchema, penSchema, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory, transferCattle, consumePenRationForDay, rationSchema } from "./farm-model";
+import { validateFarm, emptyFarm, cattleSchema, penSchema, ingredientSchema, rationSchema, cowMilkTrend, dailyMilk, produceConcentrateBatch, consumePenRationForDay, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory, transferCattle, consumePenRationForDay, rationSchema } from "./farm-model";
 import { normalizeImportedDate, mapRows } from "./farm-import";
 import { buildReminderCalendar } from "./farm-calendar";
 
@@ -181,6 +181,30 @@ describe("supplier quote integrity", () => {
 
 
 describe("veterinary protocol event types", () => { it("supports configurable PGF and follow-up protocol entries", () => { expect(healthKinds).toContain("PGF / پروستاگلاندین"); expect(healthKinds).toContain("پروتکل درمانی"); expect(healthKinds).toContain("پیگیری دامپزشکی"); }); });
+
+describe("daily pen ration consumption", () => {
+  it("deducts each ration once per day and preserves the movement reference", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
+    farm.ingredients.push(ingredientSchema.parse({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 100, price: 500 }));
+    farm.rations.push(rationSchema.parse({ id: "ration1", name: "جیره پرشیر", penId: "p1", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 30 }] }));
+    const next = consumePenRationForDay(farm, "ration1", "2026-12-20");
+    expect(next.ingredients[0]?.stock).toBe(70);
+    expect(next.stockMovements).toHaveLength(1);
+    expect(next.stockMovements[0]?.kind).toBe("مصرف");
+    expect(next.stockMovements[0]?.notes).toContain("شناسه جیره: ration1");
+    expect(() => consumePenRationForDay(next, "ration1", "2026-12-20")).toThrow("مصرف این جیره برای این تاریخ قبلاً ثبت شده است");
+  });
+  it("does not partially consume a ration when stock is insufficient", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
+    farm.ingredients.push(ingredientSchema.parse({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 10, price: 500 }));
+    farm.rations.push(rationSchema.parse({ id: "ration1", name: "جیره پرشیر", penId: "p1", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 30 }] }));
+    expect(() => consumePenRationForDay(farm, "ration1", "2026-12-20")).toThrow("موجودی ذرت کافی نیست");
+    expect(farm.ingredients[0]?.stock).toBe(10);
+    expect(farm.stockMovements).toHaveLength(0);
+  });
+});
 
 describe("validated pen transfers", () => {
   it("moves only cows whose pen changes and records each reason", () => {
