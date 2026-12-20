@@ -198,7 +198,7 @@ describe("validated pen transfers", () => {
     farm.pens.push(penSchema.parse({ id: "p1", name: "بهاربند یک" }));
     farm.cattle.push(cattleSchema.parse({ id: "cow1", tag: "101", penId: "p1" }));
     expect(() => transferCattle(farm, ["cow1"], "p1", "2026-12-20", "تست")).toThrow("همه دام‌های انتخابی از قبل در همین بهاربند هستند");
-    expect(() => transferCattle(farm, ["cow1"], "missing", "2026-12-20", "تست")).toThrow("بهاربند مقصد پیدا نشد");
+    expect(() => transferCattle(farm, ["cow1"], "missing", "2026-12-20", "تست")).toThrow("ابتدا یک بهاربند مقصد بسازید");
   });
 });
 
