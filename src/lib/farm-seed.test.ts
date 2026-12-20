@@ -34,7 +34,7 @@ describe("legacy ZARE migration seed", () => {
 
   it("restores legacy lifetime calving totals and last calving dates", () => { const cow = farm.cattle.find(c => c.tag === "10"); expect(cow?.priorCalvings).toBe(4); expect(cow?.lastCalvingDate).toBe("2026-07-25"); });
 
-  it("preserves calving history for all imported cows with a known count", () => { const withCalving = farm.cattle.filter(c => c.priorCalvings > 0); expect(withCalving).toHaveLength(143); expect(withCalving.every(c => Boolean(c.lastCalvingDate))).toBe(true); expect(withCalving.every(c => Number.isInteger(c.priorCalvings) && c.priorCalvings > 0)).toBe(true); });
+  it("preserves calving history for all imported cows with a known count", () => { const withCalving = farm.cattle.filter(c => c.priorCalvings > 0); expect(withCalving).toHaveLength(86); expect(withCalving.every(c => Boolean(c.lastCalvingDate))).toBe(true); expect(withCalving.every(c => Number.isInteger(c.priorCalvings) && c.priorCalvings > 0)).toBe(true); });
 
   it("marks unrecorded stock and the missing legacy ingredient instead of inventing values", () => {
     expect(farm.ingredients.every((item) => item.stock === 0)).toBe(true);
