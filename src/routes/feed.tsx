@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Feed } from '@/components/farm/feed';
+export const Route=createFileRoute('/feed')({head:()=>({meta:[{title:'خوراک و جیره | Zare Farm'},{name:'description',content:'خوراک و جیره در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'خوراک و جیره | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Feed});
