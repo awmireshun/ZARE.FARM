@@ -162,6 +162,6 @@ describe("supplier quote integrity", () => {
     farm.supplierQuotes.push({ id: "quote-1", ingredientId: "corn", supplier: "تأمین‌کننده الف", date: "2026-12-20", unitPrice: 600, freightPerKg: 20, paymentTerm: "۲ ماهه", validUntil: "2026-12-30", region: "تهران", notes: "" });
     expect(validateFarm(farm).supplierQuotes).toHaveLength(1);
     expect(() => validateFarm({ ...farm, supplierQuotes: [{ ...farm.supplierQuotes[0]!, ingredientId: "missing" }] })).toThrow("ماده خوراک پیشنهاد قیمت پیدا نشد");
-    expect(isUntouchedFarm({ ...farm, supplierQuotes: [] })).toBe(false);
+    expect(isUntouchedFarm({ ...emptyFarm(), supplierQuotes: [...farm.supplierQuotes] })).toBe(false);
   });
 });
