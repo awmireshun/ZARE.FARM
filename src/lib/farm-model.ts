@@ -37,15 +37,21 @@ export const normalizeTag = (s: string) => s.trim().replace(/[۰-۹]/g, d => Str
 export function validateFarm(input: unknown): Farm {
  const f = farmSchema.parse(input);
  const ingredients=f.ingredients.map(i=>{if(typeof i.stockKnown==='boolean')return i;const source=typeof i.source==='object'&&i.source!==null?i.source as Record<string,unknown>:{};return {...i,stockKnown:i.stock>0||typeof source['stock']==='number'};});
- for (const list of [f.cattle, f.pens, f.milk, f.events, f.ingredients, f.rations, f.stockMovements, f.supplierQuotes, f.sales, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
- const tags = new Set<string>(); for (const c of f.cattle) { const t = normalizeTag(c.tag); if (!t || tags.has(t)) throw new Error('شماره پلاک تکراری یا خالی است'); tags.add(t); if(c.penId && !f.pens.some(p=>p.id===c.penId)) throw new Error('بهاربند دام پیدا نشد'); }
- for (const m of f.milk) if(m.cowId && !f.cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
- for (const e of f.events) { if(e.cowId && !f.cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !f.pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
- for (const r of f.rations) { if(r.penId && !f.pens.some(p=>p.id===r.penId)) throw new Error('بهاربند جیره پیدا نشد'); for(const i of r.items) if(!f.ingredients.some(x=>x.id===i.ingredientId)) throw new Error('ماده خوراک جیره پیدا نشد'); }
+ let pens=f.pens;
+ let cattle=f.cattle;
+ const unassigned=cattle.some(c=>!c.penId);
+ let unknownPen=pens.find(p=>p.name==='نامشخص');
+ if(unassigned&&!unknownPen){unknownPen=penSchema.parse({id:uid(),name:'نامشخص'});pens=[...pens,unknownPen];}
+ if(unknownPen)cattle=cattle.map(c=>c.penId?c:{...c,penId:unknownPen!.id});
+ for (const list of [cattle, pens, f.milk, f.events, ingredients, f.rations, f.stockMovements, f.supplierQuotes, f.sales, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
+ const tags = new Set<string>(); for (const c of cattle) { const t = normalizeTag(c.tag); if (!t || tags.has(t)) throw new Error('شماره پلاک تکراری یا خالی است'); tags.add(t); if(c.penId && !pens.some(p=>p.id===c.penId)) throw new Error('بهاربند دام پیدا نشد'); }
+ for (const m of f.milk) if(m.cowId && !cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
+ for (const e of f.events) { if(e.cowId && !cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
+ for (const r of f.rations) { if(r.penId && !pens.some(p=>p.id===r.penId)) throw new Error('بهاربند جیره پیدا نشد'); for(const i of r.items) if(!ingredients.some(x=>x.id===i.ingredientId)) throw new Error('ماده خوراک جیره پیدا نشد'); }
  for (const m of f.stockMovements) if(!ingredients.some(i=>i.id===m.ingredientId)) throw new Error('ماده خوراک گردش انبار پیدا نشد');
  for (const q of f.supplierQuotes) if(!ingredients.some(i=>i.id===q.ingredientId)) throw new Error('ماده خوراک پیشنهاد قیمت پیدا نشد');
  const slots = new Set<string>(); for(const m of f.milk) { const key = `${m.date}|${m.cowId}|${m.session}`; if(slots.has(key)) throw new Error('رکورد شیر برای این روز و نوبت تکراری است'); slots.add(key); }
- return {...f,ingredients};
+ return {...f,cattle,pens,ingredients};
 }
 // Farm-wide daily totals are a fallback, never added on top of detailed milkings.
 export function transferCattle(f:Farm,cowIds:string[],destinationPenId:string,date:string,reason:string):Farm {
