@@ -61,7 +61,7 @@ export async function persistFarm(next: Farm, expectedRevision: number) {
 
 export async function undoFarm(expectedRevision:number):Promise<{farm:Farm;canUndo:boolean;canRedo:boolean}|null>{
  const db=await database();
- const tx=db.transaction(['state','history','future'],'readwrite');
+ const tx=db.transaction(['state','safety','history','future'],'readwrite');
  const state=tx.objectStore('state');
  const current=await state.get('farm') as Farm|undefined;
  if(!current||current.revision!==expectedRevision){tx.abort();throw new Error('داده در پنجره دیگری تغییر کرده؛ صفحه را تازه‌سازی کنید.');}
@@ -73,6 +73,7 @@ export async function undoFarm(expectedRevision:number):Promise<{farm:Farm;canUn
  const future=await futureStore.get('stack') as Farm[]|undefined??[];
  const nextFuture=pushFarmHistory(future,current);
  const saved={...previous,revision:current.revision+1};
+ await tx.objectStore('safety').put(current,'previous');
  await state.put(saved,'farm');
  await historyStore.put(history,'stack');
  await futureStore.put(nextFuture,'stack');
@@ -94,6 +95,7 @@ export async function redoFarm(expectedRevision:number):Promise<{farm:Farm;canUn
  const history=await historyStore.get('stack') as Farm[]|undefined??[];
  const nextHistory=pushFarmHistory(history,current);
  const saved={...next,revision:current.revision+1};
+ await tx.objectStore('safety').put(current,'previous');
  await state.put(saved,'farm');
  await historyStore.put(nextHistory,'stack');
  await futureStore.put(future,'stack');
