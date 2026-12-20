@@ -315,6 +315,8 @@ describe("daily pen ration consumption", () => {
     expect(next.stockMovements).toHaveLength(2);
     expect(next.stockMovements.every(m => m.kind === "مصرف" && m.notes.includes("شناسه جیره: ration1"))).toBe(true);
     expect(() => consumePenRationForDay(next, "ration1", "2026-12-20")).toThrow("قبلاً ثبت شده");
+    const renamed = { ...next, rations: next.rations.map(r => ({ ...r, id: "ration2" })) };
+    expect(() => consumePenRationForDay(renamed, "ration2", "2026-12-20")).toThrow("قبلاً ثبت شده");
   });
   it("does not partially deduct a ration when any ingredient stock is insufficient", () => {
     const farm = emptyFarm();
