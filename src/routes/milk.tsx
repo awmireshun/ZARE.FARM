@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { MilkPage } from '@/components/farm/milk';
+export const Route=createFileRoute('/milk')({head:()=>({meta:[{title:'تولید شیر | Zare Farm'},{name:'description',content:'تولید شیر در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'تولید شیر | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:MilkPage});
