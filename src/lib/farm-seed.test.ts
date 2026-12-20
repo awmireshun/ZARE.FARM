@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 import { buildReminderCalendar } from "./farm-calendar";
 
