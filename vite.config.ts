@@ -13,8 +13,8 @@ export default defineConfig({
         devOptions: { enabled: false },
         manifest: false,
         workbox: {
-          navigateFallback: null,
-          globPatterns: ["**/*.{js,css,png,svg,woff2,json}"],
+          navigateFallback: "_shell.html",
+          globPatterns: ["**/*.{html,js,css,png,svg,woff2,json}"],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           runtimeCaching: [
             {
