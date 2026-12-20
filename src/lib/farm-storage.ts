@@ -4,7 +4,19 @@ const database = () => openDB('zare-farm-v1',1,{upgrade(db){db.createObjectStore
 export async function loadFarm() {
  const db=await database();
  const value=await db.get('state','farm');
- if(value) return validateFarm(value);
+ if(value) {
+  const existing=validateFarm(value);
+  // Upgrade a previously opened but still-empty installation exactly once.
+  // Never overwrite any farm that already contains user-entered records.
+  const untouched=!existing.cattle.length&&!existing.pens.length&&!existing.milk.length&&!existing.events.length&&!existing.ingredients.length&&!existing.rations.length;
+  if(!untouched || existing.imports.includes('legacy-zare-migration-2026-12-20')) return existing;
+  const response=await fetch(`${import.meta.env.BASE_URL}farm-seed-v1.json`,{cache:'no-cache'});
+  if(!response.ok) return existing;
+  const seed=validateFarm(await response.json());
+  const upgraded=validateFarm({...seed,revision:existing.revision,settings:existing.settings});
+  await db.put('state',upgraded,'farm');
+  return upgraded;
+ }
  // First install only: load the reviewed legacy farm snapshot. Never replace an existing device database.
  const response=await fetch(`${import.meta.env.BASE_URL}farm-seed-v1.json`,{cache:'no-cache'});
  if(!response.ok) throw new Error('فایل اطلاعات اولیه مزرعه دریافت نشد؛ اتصال اینترنت را بررسی و صفحه را دوباره باز کنید.');
