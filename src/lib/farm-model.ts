@@ -23,7 +23,7 @@ export type StockMovement = z.infer<typeof stockMovementSchema>;
 export type Sale = z.infer<typeof saleSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
 export type Staff = z.infer<typeof staffSchema>;
-export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'نامشخص'];
+export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'گوساله نر', 'پرواری', 'نامشخص'];
 export const reproductiveKinds = ['تلقیح', 'تست آبستنی', 'خشک‌کردن', 'زایش'];
 export const healthKinds = ['درمان', 'معاینه', 'واکسیناسیون'];
 export const emptyFarm = (): Farm => farmSchema.parse({ version: 1, cattle: [], pens: [], milk: [], events: [], ingredients: [], rations: [] });
