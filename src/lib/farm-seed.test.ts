@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { validateFarm } from "./farm-model";
 
 const seed = JSON.parse(
-  readFileSync(new URL("../../public/farm-seed-v1.json", import.meta.url), "utf8"),
+  readFileSync(resolve(process.cwd(), "public/farm-seed-v1.json"), "utf8"),
 );
 
 describe("legacy ZARE migration seed", () => {
