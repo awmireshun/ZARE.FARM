@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend } from "./farm-model";
 
 const seed = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/farm-seed-v1.json"), "utf8"),
@@ -34,5 +34,36 @@ describe("legacy ZARE migration seed", () => {
   it("marks unrecorded stock and the missing legacy ingredient instead of inventing values", () => {
     expect(farm.ingredients.every((item) => item.stock === 0)).toBe(true);
     expect(farm.ingredients.some((item) => item.source && typeof item.source === "object" && "missingFromLegacyFeedTable" in item.source)).toBe(true);
+  });
+});
+
+
+describe("per-cow milk trend", () => {
+  it("uses detailed milkings instead of adding a daily total twice", () => {
+    const farm = emptyFarm();
+    farm.cattle.push({ id: "cow-1", tag: "1", name: "", breed: "هلشتاین", sex: "ماده", birthDate: "", group: "پرتولید", penId: "", pregnancy: "نامشخص", notes: "", archived: false });
+    farm.milk.push(
+      { id: "m1", cowId: "cow-1", date: "2026-12-01", session: "کل روز", liters: 30, notes: "" },
+      { id: "m2", cowId: "cow-1", date: "2026-12-01", session: "صبح", liters: 12, notes: "" },
+      { id: "m3", cowId: "cow-1", date: "2026-12-01", session: "عصر", liters: 13, notes: "" },
+      { id: "m4", cowId: "cow-1", date: "2026-12-02", session: "کل روز", liters: 28, notes: "" },
+    );
+    expect(cowMilkTrend(farm, "cow-1")).toEqual([
+      { date: "2026-12-01", liters: 25 },
+      { date: "2026-12-02", liters: 28 },
+    ]);
+  });
+
+  it("returns dates in chronological order and isolates each cow", () => {
+    const farm = emptyFarm();
+    farm.milk.push(
+      { id: "m1", cowId: "cow-1", date: "2026-12-03", session: "کل روز", liters: 20, notes: "" },
+      { id: "m2", cowId: "cow-1", date: "2026-12-01", session: "کل روز", liters: 22, notes: "" },
+      { id: "m3", cowId: "cow-2", date: "2026-12-02", session: "کل روز", liters: 99, notes: "" },
+    );
+    expect(cowMilkTrend(farm, "cow-1")).toEqual([
+      { date: "2026-12-01", liters: 22 },
+      { date: "2026-12-03", liters: 20 },
+    ]);
   });
 });
