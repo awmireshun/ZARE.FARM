@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory } from "./farm-model";
+import { validateFarm, emptyFarm, cattleSchema, penSchema, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory, transferCattle } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 import { buildReminderCalendar } from "./farm-calendar";
 
@@ -181,6 +181,26 @@ describe("supplier quote integrity", () => {
 
 
 describe("veterinary protocol event types", () => { it("supports configurable PGF and follow-up protocol entries", () => { expect(healthKinds).toContain("PGF / پروستاگلاندین"); expect(healthKinds).toContain("پروتکل درمانی"); expect(healthKinds).toContain("پیگیری دامپزشکی"); }); });
+
+describe("validated pen transfers", () => {
+  it("moves only cows whose pen changes and records each reason", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "بهاربند یک" }), penSchema.parse({ id: "p2", name: "بهاربند دو" }));
+    farm.cattle.push(cattleSchema.parse({ id: "cow1", tag: "101", penId: "p1" }), cattleSchema.parse({ id: "cow2", tag: "102", penId: "p2" }));
+    const next = transferCattle(farm, ["cow1", "cow2", "cow1"], "p2", "2026-12-20", "تفکیک گروه");
+    expect(next.cattle.find(c => c.id === "cow1")?.penId).toBe("p2");
+    expect(next.cattle.find(c => c.id === "cow2")?.penId).toBe("p2");
+    expect(next.events).toHaveLength(1);
+    expect(next.events[0]?.detail).toContain("تفکیک گروه");
+  });
+  it("rejects a no-op move and an unknown destination pen", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "بهاربند یک" }));
+    farm.cattle.push(cattleSchema.parse({ id: "cow1", tag: "101", penId: "p1" }));
+    expect(() => transferCattle(farm, ["cow1"], "p1", "2026-12-20", "تست")).toThrow("همه دام‌های انتخابی از قبل در همین بهاربند هستند");
+    expect(() => transferCattle(farm, ["cow1"], "missing", "2026-12-20", "تست")).toThrow("بهاربند مقصد پیدا نشد");
+  });
+});
 
 describe("iPhone reminder calendar export", () => {
   it("exports only upcoming open reminders with valid timestamps, escaped text and CRLF lines", () => {
