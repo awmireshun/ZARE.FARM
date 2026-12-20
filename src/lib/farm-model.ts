@@ -5,7 +5,7 @@ export const cattleSchema = z.object({ ...base, tag: z.string().min(1), name: z.
 export const penSchema = z.object({ ...base, name: z.string().min(1), capacity: z.number().nonnegative().default(0), notes: z.string().default('') });
 export const milkSchema = z.object({ ...base, date: z.string().min(1), cowId: z.string().default(''), session: z.string().default('کل روز'), liters: z.number().positive(), notes: z.string().default('') });
 export const eventSchema = z.object({ ...base, cowId: z.string().default(''), kind: z.string().min(1), date: z.string().min(1), dueDate: z.string().default(''), detail: z.string().default(''), medicine: z.string().default(''), cost: z.number().nonnegative().default(0), done: z.boolean().default(false), penId: z.string().default(''), attemptNo: z.number().int().nonnegative().default(0), result: z.string().default(''), calfCount: z.number().int().nonnegative().default(0), calfStatus: z.string().default(''), amount: z.number().nonnegative().default(0) });
-export const ingredientSchema = z.object({ ...base, name: z.string().min(1), stock: z.number().nonnegative(), price: z.number().nonnegative(), category: z.string().default('علوفه') });
+export const ingredientSchema = z.object({ ...base, name: z.string().min(1), stock: z.number().nonnegative(), price: z.number().nonnegative(), stockKnown: z.boolean().optional(), category: z.string().default('علوفه') });
 export const rationSchema = z.object({ ...base, name: z.string().min(1), penId: z.string().default(''), date: z.string().min(1), items: z.array(z.object({ ingredientId: id, kg: z.number().positive() })).min(1), stockDeducted: z.boolean().default(false) });
 export const stockMovementSchema = z.object({ ...base, ingredientId: id, date: z.string().min(1), kind: z.enum(['ورود','مصرف','اصلاح']), quantity: z.number().nonnegative(), unitPrice: z.number().nonnegative().default(0), supplier: z.string().default(''), paymentTerm: z.enum(['نقدی','۱ ماهه','۲ ماهه','۳ ماهه','۶ ماهه']).default('نقدی'), paymentStatus: z.enum(['تسویه‌شده','بدهی باز']).default('تسویه‌شده'), settledDate: z.string().default(''), notes: z.string().default('') });
 export const supplierQuoteSchema = z.object({ ...base, ingredientId: id, supplier: z.string().min(1), date: z.string().min(1), unitPrice: z.number().nonnegative(), freightPerKg: z.number().nonnegative().default(0), paymentTerm: z.enum(['نقدی','۱ ماهه','۲ ماهه','۳ ماهه','۶ ماهه']).default('نقدی'), validUntil: z.string().default(''), region: z.string().default(''), notes: z.string().default('') });
@@ -36,15 +36,16 @@ export const dateLabel = (date: string) => { if (!date) return '—'; const d = 
 export const normalizeTag = (s: string) => s.trim().replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase();
 export function validateFarm(input: unknown): Farm {
  const f = farmSchema.parse(input);
+ const ingredients=f.ingredients.map(i=>{if(typeof i.stockKnown==='boolean')return i;const source=typeof i.source==='object'&&i.source!==null?i.source as Record<string,unknown>:{};return {...i,stockKnown:i.stock>0||typeof source['stock']==='number'};});
  for (const list of [f.cattle, f.pens, f.milk, f.events, f.ingredients, f.rations, f.stockMovements, f.supplierQuotes, f.sales, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
  const tags = new Set<string>(); for (const c of f.cattle) { const t = normalizeTag(c.tag); if (!t || tags.has(t)) throw new Error('شماره پلاک تکراری یا خالی است'); tags.add(t); if(c.penId && !f.pens.some(p=>p.id===c.penId)) throw new Error('بهاربند دام پیدا نشد'); }
  for (const m of f.milk) if(m.cowId && !f.cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
  for (const e of f.events) { if(e.cowId && !f.cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !f.pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
  for (const r of f.rations) { if(r.penId && !f.pens.some(p=>p.id===r.penId)) throw new Error('بهاربند جیره پیدا نشد'); for(const i of r.items) if(!f.ingredients.some(x=>x.id===i.ingredientId)) throw new Error('ماده خوراک جیره پیدا نشد'); }
- for (const m of f.stockMovements) if(!f.ingredients.some(i=>i.id===m.ingredientId)) throw new Error('ماده خوراک گردش انبار پیدا نشد');
- for (const q of f.supplierQuotes) if(!f.ingredients.some(i=>i.id===q.ingredientId)) throw new Error('ماده خوراک پیشنهاد قیمت پیدا نشد');
+ for (const m of f.stockMovements) if(!ingredients.some(i=>i.id===m.ingredientId)) throw new Error('ماده خوراک گردش انبار پیدا نشد');
+ for (const q of f.supplierQuotes) if(!ingredients.some(i=>i.id===q.ingredientId)) throw new Error('ماده خوراک پیشنهاد قیمت پیدا نشد');
  const slots = new Set<string>(); for(const m of f.milk) { const key = `${m.date}|${m.cowId}|${m.session}`; if(slots.has(key)) throw new Error('رکورد شیر برای این روز و نوبت تکراری است'); slots.add(key); }
- return f;
+ return {...f,ingredients};
 }
 // Farm-wide daily totals are a fallback, never added on top of detailed milkings.
 export function transferCattle(f:Farm,cowIds:string[],destinationPenId:string,date:string,reason:string):Farm {
@@ -75,7 +76,7 @@ export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, dat
  const usage=new Map<string,number>();
  for(const item of r.items) usage.set(item.ingredientId,(usage.get(item.ingredientId)??0)+item.kg*factor);
  let totalCost=0;
- for(const [ingredientId,quantity] of usage){const ingredient=f.ingredients.find(x=>x.id===ingredientId);if(!ingredient)throw new Error('ماده اولیه فرمول پیدا نشد.');if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ برای این بچ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);totalCost+=quantity*ingredient.price;}
+ for(const [ingredientId,quantity] of usage){const ingredient=f.ingredients.find(x=>x.id===ingredientId);if(!ingredient)throw new Error('ماده اولیه فرمول پیدا نشد.');if(!ingredient.stockKnown)throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ برای این بچ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);totalCost+=quantity*ingredient.price;}
  const unitPrice=totalCost/batchKg;
  const existing=f.ingredients.find(x=>x.id===outputId);
  const output=existing?{...existing,stock:existing.stock+batchKg,price:(existing.stock*existing.price+batchKg*unitPrice)/(existing.stock+batchKg)}:ingredientSchema.parse({id:outputId,name:r.name,category:'کنسانتره',stock:batchKg,price:unitPrice,source:{derivedFromRation:r.id}});
@@ -97,6 +98,7 @@ export function consumePenRationForDay(f:Farm,rationId:string,date:string):Farm 
  for(const [ingredientId,quantity] of usage){
   const ingredient=f.ingredients.find(i=>i.id===ingredientId);
   if(!ingredient)throw new Error('ماده خوراک جیره پیدا نشد.');
+  if(!ingredient.stockKnown)throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);
   if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);
  }
  const penName=f.pens.find(p=>p.id===ration.penId)?.name??'بهاربند';
