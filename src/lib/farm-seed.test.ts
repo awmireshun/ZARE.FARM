@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, produceConcentrateBatch } from "./farm-model";
 
 const seed = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/farm-seed-v1.json"), "utf8"),
@@ -76,5 +76,30 @@ describe("inventory movement integrity", () => {
     farm.stockMovements.push({ id: "move-1", ingredientId: "feed-1", date: "2026-12-20", kind: "ورود", quantity: 120, unitPrice: 50000, notes: "خرید انبار" });
     expect(validateFarm(farm).stockMovements).toHaveLength(1);
     expect(() => validateFarm({ ...farm, stockMovements: [{ ...farm.stockMovements[0]!, ingredientId: "missing" }] })).toThrow("ماده خوراک گردش انبار پیدا نشد");
+  });
+});
+
+
+describe("concentrate batch production", () => {
+  it("scales a recipe, consumes raw stock and creates a priced concentrate item", () => {
+    const farm = emptyFarm();
+    farm.ingredients.push(
+      { id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 100, price: 50 },
+      { id: "soy", name: "سویا", category: "مکمل", stock: 50, price: 100 },
+    );
+    const recipe = { id: "recipe-1", name: "کنسانتره شیری", penId: "", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 3 }, { ingredientId: "soy", kg: 1 }], stockDeducted: false };
+    const next = produceConcentrateBatch(farm, recipe, 20, "2026-12-20");
+    expect(next.ingredients.find(x => x.id === "corn")?.stock).toBe(85);
+    expect(next.ingredients.find(x => x.id === "soy")?.stock).toBe(45);
+    expect(next.ingredients.find(x => x.id === "concentrate-recipe-1")?.stock).toBe(20);
+    expect(next.ingredients.find(x => x.id === "concentrate-recipe-1")?.price).toBe(62.5);
+    expect(next.stockMovements).toHaveLength(3);
+  });
+
+  it("refuses production when raw ingredient stock is insufficient", () => {
+    const farm = emptyFarm();
+    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, price: 50 });
+    const recipe = { id: "recipe-2", name: "کنسانتره", penId: "", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 2 }], stockDeducted: false };
+    expect(() => produceConcentrateBatch(farm, recipe, 10, "2026-12-20")).toThrow("موجودی ذرت کافی نیست");
   });
 });
