@@ -76,7 +76,7 @@ export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, dat
  const usage=new Map<string,number>();
  for(const item of r.items) usage.set(item.ingredientId,(usage.get(item.ingredientId)??0)+item.kg*factor);
  let totalCost=0;
- for(const [ingredientId,quantity] of usage){const ingredient=f.ingredients.find(x=>x.id===ingredientId);if(!ingredient)throw new Error('ماده اولیه فرمول پیدا نشد.');if(!ingredient.stockKnown)throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ برای این بچ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);totalCost+=quantity*ingredient.price;}
+ for(const [ingredientId,quantity] of usage){const ingredient=f.ingredients.find(x=>x.id===ingredientId);if(!ingredient)throw new Error('ماده اولیه فرمول پیدا نشد.');if(ingredient.stockKnown===false||(ingredient.stockKnown===undefined&&ingredient.stock===0))throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ برای این بچ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);totalCost+=quantity*ingredient.price;}
  const unitPrice=totalCost/batchKg;
  const existing=f.ingredients.find(x=>x.id===outputId);
  const output=existing?{...existing,stock:existing.stock+batchKg,price:(existing.stock*existing.price+batchKg*unitPrice)/(existing.stock+batchKg)}:ingredientSchema.parse({id:outputId,name:r.name,category:'کنسانتره',stock:batchKg,price:unitPrice,source:{derivedFromRation:r.id}});
@@ -98,7 +98,7 @@ export function consumePenRationForDay(f:Farm,rationId:string,date:string):Farm 
  for(const [ingredientId,quantity] of usage){
   const ingredient=f.ingredients.find(i=>i.id===ingredientId);
   if(!ingredient)throw new Error('ماده خوراک جیره پیدا نشد.');
-  if(!ingredient.stockKnown)throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);
+  if(ingredient.stockKnown===false||(ingredient.stockKnown===undefined&&ingredient.stock===0))throw new Error(`موجودی ${ingredient.name} ثبت نشده است؛ ابتدا موجودی واقعی را وارد کنید.`);
   if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);
  }
  const penName=f.pens.find(p=>p.id===ration.penId)?.name??'بهاربند';
