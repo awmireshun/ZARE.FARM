@@ -22,6 +22,7 @@ export type Ingredient = z.infer<typeof ingredientSchema>;
 export type Ration = z.infer<typeof rationSchema>;
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
+export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
 export type Sale = z.infer<typeof saleSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
 export type Staff = z.infer<typeof staffSchema>;
@@ -42,6 +43,7 @@ export function validateFarm(input: unknown): Farm {
  for (const e of f.events) { if(e.cowId && !f.cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !f.pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
  for (const r of f.rations) { if(r.penId && !f.pens.some(p=>p.id===r.penId)) throw new Error('بهاربند جیره پیدا نشد'); for(const i of r.items) if(!f.ingredients.some(x=>x.id===i.ingredientId)) throw new Error('ماده خوراک جیره پیدا نشد'); }
  for (const m of f.stockMovements) if(!f.ingredients.some(i=>i.id===m.ingredientId)) throw new Error('ماده خوراک گردش انبار پیدا نشد');
+ for (const q of f.supplierQuotes) if(!f.ingredients.some(i=>i.id===q.ingredientId)) throw new Error('ماده خوراک استعلام قیمت پیدا نشد');
  for (const q of f.supplierQuotes) if(!f.ingredients.some(i=>i.id===q.ingredientId)) throw new Error('ماده خوراک پیشنهاد قیمت پیدا نشد');
  const slots = new Set<string>(); for(const m of f.milk) { const key = `${m.date}|${m.cowId}|${m.session}`; if(slots.has(key)) throw new Error('رکورد شیر برای این روز و نوبت تکراری است'); slots.add(key); }
  return f;
