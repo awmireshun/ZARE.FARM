@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 
 const seed = JSON.parse(
@@ -136,4 +136,16 @@ describe("Jalali date import", () => {
     expect(normalizeImportedDate("1399-01-01")).toBe("2020-03-20");
     expect(normalizeImportedDate("2022/1/6")).toBe("2022-01-06");
   });
+});
+
+
+describe("safe first-install migration", () => {
+ it("recognizes only a completely empty installation as untouched", () => {
+  const farm = emptyFarm();
+  expect(isUntouchedFarm(farm)).toBe(true);
+  expect(isUntouchedFarm({...farm, staff:[{id:"staff-1",name:"کارمند",role:"کارمند",phone:"",active:true,notes:""}]})).toBe(false);
+  expect(isUntouchedFarm({...farm, sales:[{id:"sale-1",date:"2026-12-20",liters:10,pricePerLiter:100,buyer:"",notes:""}]})).toBe(false);
+  expect(isUntouchedFarm({...farm, stockMovements:[{id:"move-1",ingredientId:"feed",date:"2026-12-20",kind:"ورود",quantity:5,unitPrice:10,notes:""}]})).toBe(false);
+  expect(isUntouchedFarm({...farm, activity:[{id:"activity-1",text:"ثبت",date:"2026-12-20"}]})).toBe(false);
+ });
 });
