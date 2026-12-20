@@ -1,32 +1,57 @@
 # Zare Farm
 
-A Persian RTL dairy-farm management app, maintained independently from the legacy `ZARE.app` repository.
+نرم‌افزار فارسی و راست‌چین مدیریت گاوداری؛ پروژه‌ای مستقل از مخزن قدیمی `ZARE.app`.
 
-## Current state
+## وضعیت نسخه فعلی
 
-This repository contains the current Lovable-generated application scaffold and source snapshot. It is **not yet a completed or verified production app**. Core areas represented in the current code include herd, pens, milk records, feed/rations, reproduction and health events, reports, settings, PWA support, and JSON import validation.
+نسخه فعلی به‌صورت PWA برای نصب روی موبایل منتشر شده است. برنامه با IndexedDB روی دستگاه کار می‌کند، برای ثبت‌های روزانه به اینترنت وابسته نیست و پشتیبان‌گیری و بازیابی JSON دارد.
 
-## Development
+آخرین تغییرات پس از عبور از بررسی TypeScript، تست‌ها و Build در GitHub Actions منتشر شده‌اند. با این حال، این نسخه هنوز تأیید نهایی روی دستگاه واقعی iPhone و اتصال ابری ندارد؛ بنابراین نباید آن را نسخه تجاریِ کاملاً تأییدشده دانست.
 
-Requirements: Bun (lockfile included) or Node.js.
+## امکانات پیاده‌سازی‌شده
+
+- پرونده دام، جست‌وجو، گروه‌بندی و مدیریت بهاربندها
+- ظرفیت بهاربند، تفکیک دام نر و ماده و هشدار عبور از ظرفیت
+- انتقال تکی و گروهی دام با ثبت تاریخ، علت و تاریخچه
+- ثبت شیر روزانه یا نوبت‌های هر دام، نمودار روند دام و مقایسه تولید بهاربندها
+- اقلام خوراک، فرمول جیره، تولید بچ کنسانتره، گردش انبار و محاسبه هزینه
+- ثبت پیشنهاد قیمت تأمین‌کننده، قیمت تحویل‌شده، شرایط نقدی/مدت‌دار و تبدیل پیشنهاد به خرید انبار
+- ثبت وضعیت بدهی خرید و تاریخ تسویه؛ مقایسه قیمت‌های خرید ثبت‌شده
+- تلقیح، شماره دفعات، تست آبستنی، خشکی، زایش، رویدادهای دامپزشکی و PGF
+- یادآوری‌های خودکار تولیدمثل و خروجی تقویم `.ics` با هشدار ۳۰ دقیقه قبل
+- ثبت خروج دام، مبلغ فروش/غرامت و پیوست سند یا تصویر
+- دفتر فروش شیر، هزینه‌ها، گزارش مالی و خروجی CSV
+- مدیریت کارکنان
+- پشتیبان JSON، ورود اطلاعات Excel/CSV و تاریخچه ۳۰ مرحله‌ای واگرد/انجام دوباره
+- رابط واکنش‌گرا، راست‌چین و پوسته آفلاین PWA
+
+## داده‌های مهاجرت‌شده
+
+فایل مهاجرت نسخه فعلی شامل ۲۳۵ دام، ۱۷ بهاربند، ۱۵۰ رکورد شیر، ۲۴ قلم خوراک، ۶ فرمول و ۴۶۸ رویداد/یادآوری است. از ۴۶۸ مورد، ۵۸ مورد یادآوری‌اند و نباید همگی به‌عنوان رویداد درمانی یا تولیدمثلی تفسیر شوند. اطلاعات خام منبع نیز برای بازیابی نگه‌داری شده‌اند.
+
+موجودی اولیه واقعی در فایل‌های منبع ثبت نشده بود؛ بنابراین مقادیر موجودی اولیه صفر هستند و نباید آن‌ها را موجودی واقعی دامداری تلقی کرد. یک قلم خوراک جایگزین نیز برای حفظ ارجاع یک فرمول قدیمی وجود دارد و قیمت واقعی ندارد.
+
+## محدودیت‌های فعلی
+
+- همگام‌سازی و پشتیبان ابری Supabase تا زمان تنظیم کلیدهای اختصاصی پروژه فعال نیست.
+- قیمت آنلاین و زنده تأمین‌کنندگان از API دریافت نمی‌شود؛ پیشنهادها را می‌توان دستی ثبت کرد و به سامانه بازارگاه پیوند مستقیم وجود دارد.
+- یادآوری‌ها از طریق فایل تقویم به Calendar آیفون منتقل می‌شوند؛ Push Notification مستقل و همگام‌سازی زنده تقویم پیاده‌سازی نشده است.
+- نصب و عملکرد نهایی باید روی Safari آیفون و با داده‌های واقعی کاربر نیز بررسی شود.
+
+## توسعه
+
+نیازمند Bun است:
 
 ```sh
 bun install
 bun run dev
-bun run build
+bun run typecheck
 bun run test
+bun run build
 ```
 
-Copy `.env.example` to `.env` and fill in the Supabase project values for the environment you control. Never commit real credentials or private keys.
+فایل `.env.example` فقط نمونه تنظیمات است. هیچ کلید واقعی یا فایل `.env` نباید به مخزن عمومی فرستاده شود.
 
-## Data migration
+## جدایی از نسخه قدیمی
 
-The legacy farm exports are being normalized separately before import. Do not treat empty inventory quantities or placeholder ingredient prices as real measurements. Preserve original source exports when importing and verify counts after restore.
-
-## Design direction
-
-Mobile-first, Persian RTL, white and jade-green palette, clear priority alerts, quick entry, offline-friendly storage, and explicit backup/restore.
-
-## Separation from legacy
-
-This repository is `ZARE.FARM`. The existing `ZARE.app` repository is not modified by this project.
+این پروژه فقط مخزن `awmireshun/ZARE.FARM` را تغییر می‌دهد. مخزن قدیمی `awmireshun/ZARE.app` دست‌نخورده باقی می‌ماند.
