@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { FarmProvider } from '@/components/farm/provider';
 import { Shell } from '@/components/farm/shell';
@@ -130,12 +130,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  useEffect(()=>{void initializePwa().catch(()=>{});},[]);
+  const [showCover, setShowCover] = useState(true);
+  useEffect(()=>{void initializePwa().catch(()=>{});const timer=window.setTimeout(()=>setShowCover(false),1400);return()=>window.clearTimeout(timer);},[]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <FarmProvider><Shell><Outlet /></Shell><Toaster position="top-center" dir="rtl" richColors /></FarmProvider>
+      {showCover && <div className="zare-launch-cover" aria-label="دامداری زارع"><div className="zare-cover-inner"><img src={`${import.meta.env.BASE_URL}logo.svg`} alt="دامداری زارع" /><span className="zare-cover-rule" /><p>مدیریت هوشمند دامداری</p><small>ZARE FARM</small></div></div>}
     </QueryClientProvider>
   );
 }
