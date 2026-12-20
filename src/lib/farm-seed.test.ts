@@ -184,7 +184,7 @@ describe("iPhone reminder calendar export", () => {
   it("exports only upcoming open reminders with valid timestamps, escaped text and CRLF lines", () => {
     const farm = emptyFarm();
     farm.events.push(
-      { id: "future", cowId: "", kind: "یادآوری: تست آبستنی", date: "2026-12-20", dueDate: "2026-12-21", detail: "پیگیری, خط اول\\nخط دوم; تست", medicine: "", cost: 0, done: false, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
+      { id: "future", cowId: "", kind: "یادآوری: تست آبستنی", date: "2026-12-20", dueDate: "2026-12-21", detail: "پیگیری, خط اول\nخط دوم; تست", medicine: "", cost: 0, done: false, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
       { id: "done", cowId: "", kind: "یادآوری: تکمیل‌شده", date: "2026-12-20", dueDate: "2026-12-22", detail: "", medicine: "", cost: 0, done: true, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
       { id: "past", cowId: "", kind: "یادآوری: گذشته", date: "2026-12-18", dueDate: "2026-12-19", detail: "", medicine: "", cost: 0, done: false, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
     );
@@ -192,7 +192,7 @@ describe("iPhone reminder calendar export", () => {
     expect(calendar).toContain("DTSTAMP:20261220T123045Z");
     expect(calendar).toContain("DTSTART:20261221T090000");
     expect(calendar).toContain("DESCRIPTION:پیگیری\\, خط اول\\nخط دوم\\; تست");
-    expect(calendar).toContain("\\r\\n");
+    expect(calendar).toContain("\r\n");
     expect(calendar).not.toContain("UID:done@zarefarm");
     expect(calendar).not.toContain("UID:past@zarefarm");
   });
