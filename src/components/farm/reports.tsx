@@ -18,7 +18,8 @@ export function Reports(){
  const feed=farm.rations.filter(r=>r.penId).reduce((s,r)=>s+rationCost(farm,r).cost,0);
  const treatment=farm.events.reduce((s,e)=>s+e.cost,0);
  const otherExpenses=farm.expenses.reduce((s,e)=>s+e.amount,0);
- const costs=feed+treatment+otherExpenses;
+ const purchases=farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید')).reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
+ const costs=feed+treatment+otherExpenses+purchases;
  const balance=recordedSales-costs;
  const exportCsv=(rows:Record<string,unknown>[],headers:string[],filename:string)=>void deliverFile(new Blob(['\\uFEFF'+Papa.unparse(rows.length?rows:[headers])],{type:'text/csv;charset=utf-8'}),filename);
  const transactions=[
