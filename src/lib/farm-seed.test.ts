@@ -100,7 +100,7 @@ describe("inventory movement integrity", () => {
   it("keeps stock movements linked to existing ingredients", () => {
     const farm = emptyFarm();
     farm.ingredients.push({ id: "feed-1", name: "جو", stock: 120, price: 50000, category: "اقلام اولیه" });
-    farm.stockMovements.push({ id: "move-1", ingredientId: "feed-1", date: "2026-12-20", kind: "ورود", quantity: 120, unitPrice: 50000, supplier: "", paymentTerm: "نقدی", notes: "خرید انبار" });
+    farm.stockMovements.push({ id: "move-1", ingredientId: "feed-1", date: "2026-12-20", kind: "ورود", quantity: 120, unitPrice: 50000, supplier: "", paymentTerm: "نقدی", paymentStatus: "تسویه‌شده", settledDate: "", notes: "خرید انبار" });
     expect(validateFarm(farm).stockMovements).toHaveLength(1);
     expect(() => validateFarm({ ...farm, stockMovements: [{ ...farm.stockMovements[0]!, ingredientId: "missing" }] })).toThrow("ماده خوراک گردش انبار پیدا نشد");
   });
@@ -147,7 +147,7 @@ describe("safe first-install migration", () => {
   expect(isUntouchedFarm(farm)).toBe(true);
   expect(isUntouchedFarm({...farm, staff:[{id:"staff-1",name:"کارمند",role:"کارمند",phone:"",active:true,notes:""}]})).toBe(false);
   expect(isUntouchedFarm({...farm, sales:[{id:"sale-1",date:"2026-12-20",liters:10,pricePerLiter:100,buyer:"",notes:""}]})).toBe(false);
-  expect(isUntouchedFarm({...farm, stockMovements:[{id:"move-1",ingredientId:"feed",date:"2026-12-20",kind:"ورود",quantity:5,unitPrice:10,supplier:"",paymentTerm:"نقدی",notes:""}]})).toBe(false);
+  expect(isUntouchedFarm({...farm, stockMovements:[{id:"move-1",ingredientId:"feed",date:"2026-12-20",kind:"ورود",quantity:5,unitPrice:10,supplier:"",paymentTerm:"نقدی",paymentStatus:"تسویه‌شده",settledDate:"",notes:""}]})).toBe(false);
   expect(isUntouchedFarm({...farm, activity:[{id:"activity-1",text:"ثبت",date:"2026-12-20"}]})).toBe(false);
  });
 });
