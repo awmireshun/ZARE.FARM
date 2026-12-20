@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { validateFarm } from "./farm-model";
+
+const seed = JSON.parse(
+  readFileSync(new URL("../../public/farm-seed-v1.json", import.meta.url), "utf8"),
+);
+
+describe("legacy ZARE migration seed", () => {
+  const farm = validateFarm(seed);
+
+  it("preserves the expected migrated record counts", () => {
+    expect(farm.cattle).toHaveLength(235);
+    expect(farm.milk).toHaveLength(150);
+    expect(farm.events).toHaveLength(468);
+    expect(farm.ingredients).toHaveLength(24);
+    expect(farm.rations).toHaveLength(6);
+    expect(farm.pens.length).toBeGreaterThan(0);
+  });
+
+  it("keeps all references valid and cow tags unique", () => {
+    expect(new Set(farm.cattle.map((cow) => cow.tag)).size).toBe(235);
+    const cowIds = new Set(farm.cattle.map((cow) => cow.id));
+    const penIds = new Set(farm.pens.map((pen) => pen.id));
+    const ingredientIds = new Set(farm.ingredients.map((item) => item.id));
+    expect(farm.milk.every((row) => cowIds.has(row.cowId))).toBe(true);
+    expect(farm.events.every((row) => !row.cowId || cowIds.has(row.cowId))).toBe(true);
+    expect(farm.cattle.every((cow) => penIds.has(cow.penId))).toBe(true);
+    expect(farm.rations.every((ration) => ration.items.every((item) => ingredientIds.has(item.ingredientId))).toBe(true);
+  });
+
+  it("marks unrecorded stock and the missing legacy ingredient instead of inventing values", () => {
+    expect(farm.ingredients.every((item) => item.stock === 0)).toBe(true);
+    expect(farm.ingredients.some((item) => item.source && typeof item.source === "object" && "missingFromLegacyFeedTable" in item.source)).toBe(true);
+  });
+});
