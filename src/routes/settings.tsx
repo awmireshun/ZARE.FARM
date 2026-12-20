@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { SettingsPage } from '@/components/farm/settings';
+export const Route=createFileRoute('/settings')({head:()=>({meta:[{title:'تنظیمات و اطلاعات | Zare Farm'},{name:'description',content:'تنظیمات و اطلاعات در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'تنظیمات و اطلاعات | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:SettingsPage});
