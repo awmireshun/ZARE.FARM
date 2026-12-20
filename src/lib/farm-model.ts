@@ -69,3 +69,7 @@ export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, dat
  return validateFarm({...f,ingredients,stockMovements:[...f.stockMovements,...movements]});
 }
 export function addDays(date: string, days: number) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+// Only a truly empty installation may receive the bundled legacy seed.
+export function isUntouchedFarm(f: Farm) {
+ return !f.cattle.length && !f.pens.length && !f.milk.length && !f.events.length && !f.ingredients.length && !f.rations.length && !f.stockMovements.length && !f.sales.length && !f.expenses.length && !f.staff.length && !f.imports.length && !f.sources.length && !f.activity.length;
+}
