@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
+import { buildReminderCalendar } from "./farm-calendar";
 
 const seed = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/farm-seed-v1.json"), "utf8"),
@@ -175,5 +176,24 @@ describe("supplier quote integrity", () => {
     expect(validateFarm(farm).supplierQuotes).toHaveLength(1);
     expect(() => validateFarm({ ...farm, supplierQuotes: [{ ...farm.supplierQuotes[0]!, ingredientId: "missing" }] })).toThrow("ماده خوراک پیشنهاد قیمت پیدا نشد");
     expect(isUntouchedFarm({ ...emptyFarm(), supplierQuotes: [...farm.supplierQuotes] })).toBe(false);
+  });
+});
+
+
+describe("iPhone reminder calendar export", () => {
+  it("exports only upcoming open reminders with valid timestamps, escaped text and CRLF lines", () => {
+    const farm = emptyFarm();
+    farm.events.push(
+      { id: "future", cowId: "", kind: "یادآوری: تست آبستنی", date: "2026-12-20", dueDate: "2026-12-21", detail: "پیگیری, خط اول\\nخط دوم; تست", medicine: "", cost: 0, done: false, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
+      { id: "done", cowId: "", kind: "یادآوری: تکمیل‌شده", date: "2026-12-20", dueDate: "2026-12-22", detail: "", medicine: "", cost: 0, done: true, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
+      { id: "past", cowId: "", kind: "یادآوری: گذشته", date: "2026-12-18", dueDate: "2026-12-19", detail: "", medicine: "", cost: 0, done: false, penId: "", attemptNo: 0, result: "", calfCount: 0, calfStatus: "", amount: 0 },
+    );
+    const calendar = buildReminderCalendar(farm, new Date("2026-12-20T12:30:45.123Z"));
+    expect(calendar).toContain("DTSTAMP:20261220T123045Z");
+    expect(calendar).toContain("DTSTART:20261221T090000");
+    expect(calendar).toContain("DESCRIPTION:پیگیری\\, خط اول\\nخط دوم\\; تست");
+    expect(calendar).toContain("\\r\\n");
+    expect(calendar).not.toContain("UID:done@zarefarm");
+    expect(calendar).not.toContain("UID:past@zarefarm");
   });
 });
