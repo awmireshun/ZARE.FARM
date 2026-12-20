@@ -48,4 +48,24 @@ export function dailyMilk(f: Farm, date: string) { const rows = f.milk.filter(m=
 export function milkTrend(f: Farm) { return [...new Set(f.milk.map(m=>m.date))].sort().map(date=>({date,liters:dailyMilk(f,date)})); }
 export function cowMilkTrend(f: Farm, cowId: string) { const rows=f.milk.filter(m=>m.cowId===cowId); return [...new Set(rows.map(m=>m.date))].sort().map(date=>{const day=rows.filter(m=>m.date===date);const detailed=day.filter(m=>m.session!=='کل روز');return {date,liters:(detailed.length?detailed:day).reduce((sum,m)=>sum+m.liters,0)};}); }
 export function rationCost(f: Farm, r: Ration) { const heads=f.cattle.filter(c=>!c.archived && c.penId===r.penId).length; const kg=r.items.reduce((s,i)=>s+i.kg,0); const cost=r.items.reduce((s,i)=>s+i.kg*(f.ingredients.find(x=>x.id===i.ingredientId)?.price??0),0); return { kg, cost, heads, perHead:heads ? cost/heads : 0, kgPerHead:heads ? kg/heads : 0 }; }
+export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, date: string): Farm {
+ if(r.penId) throw new Error('فقط فرمول کنسانتره بدون بهاربند قابل تولید است.');
+ if(!Number.isFinite(batchKg)||batchKg<=0) throw new Error('مقدار بچ باید بیشتر از صفر باشد.');
+ const formulaKg=r.items.reduce((sum,item)=>sum+item.kg,0);
+ if(!formulaKg) throw new Error('فرمول مقدار معتبری ندارد.');
+ const outputId=`concentrate-${r.id}`;
+ if(r.items.some(item=>item.ingredientId===outputId)) throw new Error('فرمول نمی‌تواند از محصول خودش استفاده کند.');
+ const factor=batchKg/formulaKg;
+ const usage=new Map<string,number>();
+ for(const item of r.items) usage.set(item.ingredientId,(usage.get(item.ingredientId)??0)+item.kg*factor);
+ let totalCost=0;
+ for(const [ingredientId,quantity] of usage){const ingredient=f.ingredients.find(x=>x.id===ingredientId);if(!ingredient)throw new Error('ماده اولیه فرمول پیدا نشد.');if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ برای این بچ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);totalCost+=quantity*ingredient.price;}
+ const unitPrice=totalCost/batchKg;
+ const existing=f.ingredients.find(x=>x.id===outputId);
+ const output=existing?{...existing,stock:existing.stock+batchKg,price:(existing.stock*existing.price+batchKg*unitPrice)/(existing.stock+batchKg)}:ingredientSchema.parse({id:outputId,name:r.name,category:'کنسانتره',stock:batchKg,price:unitPrice,source:{derivedFromRation:r.id}});
+ const ingredients=f.ingredients.filter(x=>x.id!==outputId).map(x=>{const quantity=usage.get(x.id)??0;return quantity?{...x,stock:x.stock-quantity}:x;});
+ ingredients.push(output);
+ const movements=[...usage].map(([ingredientId,quantity])=>stockMovementSchema.parse({id:uid(),ingredientId,date,kind:'مصرف',quantity,unitPrice:f.ingredients.find(x=>x.id===ingredientId)?.price??0,notes:`مواد اولیه تولید بچ ${r.name}`}));movements.push(stockMovementSchema.parse({id:uid(),ingredientId:outputId,date,kind:'ورود',quantity:batchKg,unitPrice,notes:`تولید بچ از فرمول ${r.name}`}));
+ return validateFarm({...f,ingredients,stockMovements:[...f.stockMovements,...movements]});
+}
 export function addDays(date: string, days: number) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
