@@ -1,5 +1,5 @@
 import { openDB } from 'idb';
-import { validateFarm, emptyFarm, type Farm } from './farm-model';
+import { validateFarm, emptyFarm, isUntouchedFarm, type Farm } from './farm-model';
 const database = () => openDB('zare-farm-v1',1,{upgrade(db){db.createObjectStore('state'); db.createObjectStore('safety');}});
 export async function loadFarm() {
  const db=await database();
@@ -8,7 +8,7 @@ export async function loadFarm() {
   const existing=validateFarm(value);
   // Upgrade a previously opened but still-empty installation exactly once.
   // Never overwrite any farm that already contains user-entered records.
-  const untouched=!existing.cattle.length&&!existing.pens.length&&!existing.milk.length&&!existing.events.length&&!existing.ingredients.length&&!existing.rations.length;
+  const untouched=isUntouchedFarm(existing);
   if(!untouched || existing.imports.includes('legacy-zare-migration-2026-12-20')) return existing;
   const response=await fetch(`${import.meta.env.BASE_URL}farm-seed-v1.json`,{cache:'no-cache'});
   if(!response.ok) return existing;
