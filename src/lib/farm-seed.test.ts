@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 import { buildReminderCalendar } from "./farm-calendar";
 
@@ -179,6 +179,8 @@ describe("supplier quote integrity", () => {
   });
 });
 
+
+describe("veterinary protocol event types", () => { it("supports configurable PGF and follow-up protocol entries", () => { expect(healthKinds).toContain("PGF / پروستاگلاندین"); expect(healthKinds).toContain("پروتکل درمانی"); expect(healthKinds).toContain("پیگیری دامپزشکی"); }); });
 
 describe("iPhone reminder calendar export", () => {
   it("exports only upcoming open reminders with valid timestamps, escaped text and CRLF lines", () => {
