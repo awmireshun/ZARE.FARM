@@ -15,7 +15,7 @@ export type Milk = z.infer<typeof milkSchema>;
 export type Event = z.infer<typeof eventSchema>;
 export type Ingredient = z.infer<typeof ingredientSchema>;
 export type Ration = z.infer<typeof rationSchema>;
-export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله'];
+export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'نامشخص'];
 export const reproductiveKinds = ['تلقیح', 'تست آبستنی', 'خشک‌کردن', 'زایش'];
 export const healthKinds = ['درمان', 'معاینه', 'واکسیناسیون'];
 export const emptyFarm = (): Farm => farmSchema.parse({ version: 1, cattle: [], pens: [], milk: [], events: [], ingredients: [], rations: [] });
