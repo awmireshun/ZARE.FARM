@@ -6,7 +6,7 @@ export default defineConfig({
     base: "/ZARE.FARM/",
     plugins: [
       VitePWA({
-        outDir: "dist/client",
+        outDir: ".output/public",
         strategies: "generateSW",
         injectRegister: null,
         registerType: "autoUpdate",
