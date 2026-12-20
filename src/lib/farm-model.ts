@@ -37,5 +37,6 @@ export function validateFarm(input: unknown): Farm {
 // Farm-wide daily totals are a fallback, never added on top of detailed milkings.
 export function dailyMilk(f: Farm, date: string) { const rows = f.milk.filter(m=>m.date===date); const detailed = rows.filter(m=>m.cowId || m.session!=='کل روز'); return (detailed.length ? detailed : rows).reduce((s,m)=>s+m.liters,0); }
 export function milkTrend(f: Farm) { return [...new Set(f.milk.map(m=>m.date))].sort().map(date=>({date,liters:dailyMilk(f,date)})); }
+export function cowMilkTrend(f: Farm, cowId: string) { const rows=f.milk.filter(m=>m.cowId===cowId); return [...new Set(rows.map(m=>m.date))].sort().map(date=>{const day=rows.filter(m=>m.date===date);const detailed=day.filter(m=>m.session!=='کل روز');return {date,liters:(detailed.length?detailed:day).reduce((sum,m)=>sum+m.liters,0)};}); }
 export function rationCost(f: Farm, r: Ration) { const heads=f.cattle.filter(c=>!c.archived && c.penId===r.penId).length; const kg=r.items.reduce((s,i)=>s+i.kg,0); const cost=r.items.reduce((s,i)=>s+i.kg*(f.ingredients.find(x=>x.id===i.ingredientId)?.price??0),0); return { kg, cost, heads, perHead:heads ? cost/heads : 0, kgPerHead:heads ? kg/heads : 0 }; }
 export function addDays(date: string, days: number) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
