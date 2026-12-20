@@ -84,6 +84,23 @@ export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, dat
  const movements=[...usage].map(([ingredientId,quantity])=>stockMovementSchema.parse({id:uid(),ingredientId,date,kind:'مصرف',quantity,unitPrice:f.ingredients.find(x=>x.id===ingredientId)?.price??0,notes:`مواد اولیه تولید بچ ${r.name}${notes?` • ${notes}`:''}`}));movements.push(stockMovementSchema.parse({id:uid(),ingredientId:outputId,date,kind:'ورود',quantity:batchKg,unitPrice,notes:`تولید بچ از فرمول ${r.name}${notes?` • ${notes}`:''}`}));
  return validateFarm({...f,ingredients,stockMovements:[...f.stockMovements,...movements]});
 }
+export function consumePenRationForDay(f:Farm,rationId:string,date:string):Farm {
+ const ration=f.rations.find(r=>r.id===rationId);
+ if(!ration||!ration.penId)throw new Error('فقط جیره متصل به بهاربند قابل ثبت مصرف روزانه است.');
+ const marker=`شناسه جیره: ${ration.id}`;
+ if(f.stockMovements.some(m=>m.kind==='مصرف'&&m.date===date&&m.notes.includes(marker)))throw new Error('مصرف این جیره برای این تاریخ قبلاً ثبت شده است.');
+ const usage=new Map<string,number>();
+ for(const item of ration.items)usage.set(item.ingredientId,(usage.get(item.ingredientId)??0)+item.kg);
+ for(const [ingredientId,quantity] of usage){
+  const ingredient=f.ingredients.find(i=>i.id===ingredientId);
+  if(!ingredient)throw new Error('ماده خوراک جیره پیدا نشد.');
+  if(ingredient.stock+1e-8<quantity)throw new Error(`موجودی ${ingredient.name} کافی نیست؛ ${num(quantity)} کیلوگرم لازم است و ${num(ingredient.stock)} کیلوگرم موجود است.`);
+ }
+ const penName=f.pens.find(p=>p.id===ration.penId)?.name??'بهاربند';
+ const movements=[...usage].map(([ingredientId,quantity])=>stockMovementSchema.parse({id:uid(),ingredientId,date,kind:'مصرف',quantity,unitPrice:f.ingredients.find(i=>i.id===ingredientId)?.price??0,notes:`مصرف جیره روزانه • ${marker} • بهاربند: ${penName}`}));
+ return validateFarm({...f,ingredients:f.ingredients.map(i=>{const quantity=usage.get(i.id)??0;return quantity?{...i,stock:i.stock-quantity}:i;}),stockMovements:[...f.stockMovements,...movements]});
+}
+
 export function addDays(date: string, days: number) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
 // Only a truly empty installation may receive the bundled legacy seed.
 export function isUntouchedFarm(f: Farm) {
