@@ -195,6 +195,18 @@ describe("daily pen ration consumption", () => {
     expect(next.stockMovements[0]?.notes).toContain("شناسه جیره: ration1");
     expect(() => consumePenRationForDay(next, "ration1", "2026-12-20")).toThrow("مصرف این جیره برای این تاریخ قبلاً ثبت شده است");
   });
+  it("rejects a superseded or future ration", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
+    farm.ingredients.push(ingredientSchema.parse({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 100, price: 500 }));
+    farm.rations.push(
+      rationSchema.parse({ id: "old", name: "جیره قبلی", penId: "p1", date: "2026-12-19", items: [{ ingredientId: "corn", kg: 20 }] }),
+      rationSchema.parse({ id: "current", name: "جیره جدید", penId: "p1", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 30 }] }),
+      rationSchema.parse({ id: "future", name: "جیره آینده", penId: "p1", date: "2026-12-22", items: [{ ingredientId: "corn", kg: 40 }] }),
+    );
+    expect(() => consumePenRationForDay(farm, "old", "2026-12-20")).toThrow("جیره جدیدتری");
+    expect(() => consumePenRationForDay(farm, "future", "2026-12-20")).toThrow("تاریخ شروع");
+  });
   it("does not partially consume a ration when stock is insufficient", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
