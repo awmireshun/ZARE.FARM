@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Dashboard } from '@/components/farm/dashboard';
+export const Route=createFileRoute('/')({head:()=>({meta:[{title:'خانه | Zare Farm — مزرعه زارع'},{name:'description',content:'داشبورد مدیریت گله، تولید شیر و یادآوری‌های مزرعه زارع.'},{property:'og:title',content:'خانه | Zare Farm'},{property:'og:description',content:'تصویر روشن مزرعه؛ برای تصمیم‌های بهتر امروز.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Dashboard});
