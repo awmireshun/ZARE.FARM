@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 import { useFarm } from './provider';
 import { PageHeader,Panel,Empty } from './common';
 import { RecordForm } from './form';
-import { milkTrend,cowMilkTrend,rationCost,num,today,dateLabel,uid,saleSchema,expenseSchema,type Sale,type Expense } from '@/lib/farm-model';
+import { milkTrend,cowMilkTrend,num,today,dateLabel,uid,saleSchema,expenseSchema,type Sale,type Expense } from '@/lib/farm-model';
 import { deliverFile } from '@/lib/farm-storage';
 
 export function Reports(){
