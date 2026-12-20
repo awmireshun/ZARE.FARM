@@ -1,0 +1,21 @@
+{
+  "name": "Zare Farm | مزرعه زارع",
+  "short_name": "Zare Farm",
+  "description": "مدیریت یکپارچه گله، تولید شیر، خوراک و سلامت مزرعه زارع",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/ZARE.FARM/",
+  "scope": "/ZARE.FARM/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7faf8",
+  "theme_color": "#12634c",
+  "icons": [
+    {
+      "src": "/ZARE.FARM/icon-192.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
