@@ -34,7 +34,7 @@ export const dateLabel = (date: string) => { if (!date) return '—'; const d = 
 export const normalizeTag = (s: string) => s.trim().replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).toLowerCase();
 export function validateFarm(input: unknown): Farm {
  const f = farmSchema.parse(input);
- for (const list of [f.cattle, f.pens, f.milk, f.events, f.ingredients, f.rations]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
+ for (const list of [f.cattle, f.pens, f.milk, f.events, f.ingredients, f.rations, f.stockMovements, f.sales, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
  const tags = new Set<string>(); for (const c of f.cattle) { const t = normalizeTag(c.tag); if (!t || tags.has(t)) throw new Error('شماره پلاک تکراری یا خالی است'); tags.add(t); if(c.penId && !f.pens.some(p=>p.id===c.penId)) throw new Error('بهاربند دام پیدا نشد'); }
  for (const m of f.milk) if(m.cowId && !f.cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
  for (const e of f.events) { if(e.cowId && !f.cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !f.pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
