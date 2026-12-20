@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { Pens } from '@/components/farm/pens';
+export const Route=createFileRoute('/pens')({head:()=>({meta:[{title:'بهاربندها | Zare Farm'},{name:'description',content:'بهاربندها در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'بهاربندها | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:Pens});
