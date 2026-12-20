@@ -293,6 +293,14 @@ describe("validated cattle import mapping", () => {
     expect(result.cattle[0]?.group).toBe("پرتولید");
   });
 
+  it("assigns imported cattle without a pen to the named unknown pen", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "unknown", name: "نامشخص" }));
+    const result = mapRows([{ tag: "241" }], "import-without-pen", {}, farm);
+    expect(result.errors).toEqual([]);
+    expect(result.cattle[0]?.penId).toBe("unknown");
+  });
+
   it("rejects duplicate tags and unknown pen references without importing rows", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "pen-a", name: "بهاربند الف" }));
