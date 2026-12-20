@@ -1,0 +1,3 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { EventsPage } from '@/components/farm/events';
+export const Route=createFileRoute('/reproduction')({head:()=>({meta:[{title:'تولیدمثل | Zare Farm'},{name:'description',content:'تولیدمثل در سامانه مدیریت دامداری مزرعه زارع.'},{property:'og:title',content:'تولیدمثل | Zare Farm'},{property:'og:description',content:'مدیریت دقیق و یکپارچه اطلاعات واقعی مزرعه.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary_large_image'}]}),component:EventsPage});
