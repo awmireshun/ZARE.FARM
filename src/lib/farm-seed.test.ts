@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { validateFarm, emptyFarm, cowMilkTrend, produceConcentrateBatch } from "./farm-model";
+import { normalizeImportedDate } from "./farm-import";
 
 const seed = JSON.parse(
   readFileSync(resolve(process.cwd(), "public/farm-seed-v1.json"), "utf8"),
@@ -101,5 +102,14 @@ describe("concentrate batch production", () => {
     farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, price: 50 });
     const recipe = { id: "recipe-2", name: "کنسانتره", penId: "", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 2 }], stockDeducted: false };
     expect(() => produceConcentrateBatch(farm, recipe, 10, "2026-12-20")).toThrow("موجودی ذرت کافی نیست");
+  });
+});
+
+
+describe("Jalali date import", () => {
+  it("converts Persian digits and dates to stable Gregorian ISO dates", () => {
+    expect(normalizeImportedDate("۱۴۰۱/۰۱/۰۱")).toBe("2022-03-21");
+    expect(normalizeImportedDate("1399-01-01")).toBe("2020-03-20");
+    expect(normalizeImportedDate("2022/1/6")).toBe("2022-01-06");
   });
 });
