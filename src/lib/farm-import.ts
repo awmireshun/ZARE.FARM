@@ -19,7 +19,7 @@ export function normalizeImportedDate(value:string):string {
   for(let offset=0;offset<370;offset++){
    const date=new Date(start+offset*86400000);
    const parts=Object.fromEntries(formatter.formatToParts(date).map(part=>[part.type,part.value]));
-   if(Number(parts.year)===year)calendar.set(`${Number(parts.month)}-${Number(parts.day)}`,date.toISOString().slice(0,10));
+   if(Number(latinDigits(parts.year??''))===year)calendar.set(`${Number(latinDigits(parts.month??''))}-${Number(latinDigits(parts.day??''))}`,date.toISOString().slice(0,10));
   }
   persianDateCache.set(year,calendar);
  }
