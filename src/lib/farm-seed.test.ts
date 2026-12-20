@@ -26,7 +26,8 @@ describe("legacy ZARE migration seed", () => {
     expect(farm.milk.every((row) => cowIds.has(row.cowId))).toBe(true);
     expect(farm.events.every((row) => !row.cowId || cowIds.has(row.cowId))).toBe(true);
     expect(farm.cattle.every((cow) => penIds.has(cow.penId))).toBe(true);
-    expect(farm.rations.every((ration) => ration.items.every((item) => ingredientIds.has(item.ingredientId)))).toBe(true);
+    const rationReferencesValid = farm.rations.every((ration) => ration.items.every((item) => ingredientIds.has(item.ingredientId)));
+    expect(rationReferencesValid).toBe(true);
   });
 
   it("marks unrecorded stock and the missing legacy ingredient instead of inventing values", () => {
