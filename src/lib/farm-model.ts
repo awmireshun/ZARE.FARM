@@ -87,6 +87,8 @@ export function produceConcentrateBatch(f: Farm, r: Ration, batchKg: number, dat
 export function consumePenRationForDay(f:Farm,rationId:string,date:string):Farm {
  const ration=f.rations.find(r=>r.id===rationId);
  if(!ration||!ration.penId)throw new Error('فقط جیره متصل به بهاربند قابل ثبت مصرف روزانه است.');
+ if(ration.date>date)throw new Error('تاریخ شروع این جیره هنوز نرسیده است.');
+ if(f.rations.some(x=>x.id!==ration.id&&x.penId===ration.penId&&x.date<=date&&x.date>ration.date))throw new Error('برای این تاریخ، جیره جدیدتری برای این بهاربند ثبت شده است.');
  const marker=`شناسه جیره: ${ration.id}`;
  const penMarker=`شناسه بهاربند: ${ration.penId}`;
  if(f.stockMovements.some(m=>m.kind==='مصرف'&&m.date===date&&m.notes.includes(penMarker)))throw new Error('مصرف این جیره برای این تاریخ قبلاً ثبت شده است.');
