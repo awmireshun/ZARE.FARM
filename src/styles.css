@@ -191,3 +191,14 @@
 @media(max-width:720px){.herd-overview{padding:14px;margin:12px 0 15px;border-radius:15px}.herd-overview-heading{align-items:flex-start}.herd-overview-heading h2{font-size:16px}.herd-overview-heading p{font-size:9px;max-width:210px}.herd-overview-heading>.text-link{font-size:9px;white-space:nowrap}.herd-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.herd-stat{min-height:112px;padding:11px;border-radius:12px}.herd-stat-icon{width:33px;height:33px}.herd-stat>b{font-size:23px}.herd-age-panel{padding:12px;gap:13px}.herd-age-title{flex-wrap:wrap}.herd-age-title strong{font-size:11px}.herd-age-bands{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.herd-age-note{font-size:9px}}
 
 .reminder-list-row{align-items:flex-start}.reminder-message{min-width:0;flex:1}.reminder-message p{margin:4px 0;font-size:12px}.reminder-message small{font-size:10px;color:var(--muted)}.reminder-cow-link{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--primary);text-decoration:none}.reminder-cow-link span{font-size:10px;font-weight:600;color:var(--muted)}.reminder-cow-link:hover{text-decoration:underline}
+
+
+/* Classic ZARE launch cover, inspired by the original ZARE app palette. */
+.zare-launch-cover{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:28px;background:radial-gradient(ellipse at 50% 42%,#292a29 0%,#191a1a 48%,#111315 100%);animation:zare-cover-in .25s ease-out both;transition:opacity .35s ease,visibility .35s ease}
+.zare-cover-inner{width:min(100%,390px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:18px}
+.zare-cover-inner img{width:min(100%,330px);height:auto;filter:drop-shadow(0 14px 30px #0008)}
+.zare-cover-rule{width:84px;height:2px;background:linear-gradient(90deg,transparent,#c6a15b,transparent)}
+.zare-cover-inner p{margin:0;color:#eee8da;font-size:15px;font-weight:500;letter-spacing:.1px}
+.zare-cover-inner small{color:#c6a15b;font-family:Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:5px}
+@keyframes zare-cover-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.zare-launch-cover{animation:none}}
