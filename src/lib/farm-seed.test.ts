@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 
 const seed = JSON.parse(
@@ -96,6 +96,18 @@ describe("whole-farm daily milk aggregation", () => {
     farm.milk.push({ id: "farm-day", cowId: "", date: "2026-12-06", session: "کل روز", liters: 240, notes: "" });
     expect(dailyMilk(farm, "2026-12-06")).toBe(240);
   });
+});
+
+describe("supplier quote comparison", () => {
+ it("validates quotes against real feed ingredients and preserves payment terms", () => {
+  const farm = emptyFarm();
+  farm.ingredients.push({ id: "barley", name: "جو", stock: 0, price: 50000, category: "اقلام اولیه" });
+  const quote = supplierQuoteSchema.parse({ id: "quote-1", ingredientId: "barley", supplier: "تأمین‌کننده الف", date: "2026-12-20", unitPrice: 48000, freightPerKg: 1500, paymentTerm: "۲ ماهه" });
+  farm.supplierQuotes.push(quote);
+  expect(validateFarm(farm).supplierQuotes[0]?.unitPrice).toBe(48000);
+  expect(quote.unitPrice + quote.freightPerKg).toBe(49500);
+  expect(() => validateFarm({ ...farm, supplierQuotes: [{ ...quote, ingredientId: "missing" }] })).toThrow("ماده خوراک پیشنهاد قیمت پیدا نشد");
+ });
 });
 
 describe("inventory movement integrity", () => {
