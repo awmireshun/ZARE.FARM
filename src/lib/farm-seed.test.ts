@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { validateFarm, emptyFarm, cowMilkTrend, produceConcentrateBatch } from "./farm-model";
+import { validateFarm, emptyFarm, cowMilkTrend, dailyMilk, produceConcentrateBatch } from "./farm-model";
 import { normalizeImportedDate } from "./farm-import";
 
 const seed = JSON.parse(
@@ -69,6 +69,26 @@ describe("per-cow milk trend", () => {
   });
 });
 
+
+describe("whole-farm daily milk aggregation", () => {
+  it("uses each cow's daily total only when detailed milkings are absent and ignores farm totals alongside cow records", () => {
+    const farm = emptyFarm();
+    farm.milk.push(
+      { id: "farm-total", cowId: "", date: "2026-12-05", session: "کل روز", liters: 100, notes: "" },
+      { id: "cow-1-day", cowId: "cow-1", date: "2026-12-05", session: "کل روز", liters: 30, notes: "" },
+      { id: "cow-1-am", cowId: "cow-1", date: "2026-12-05", session: "صبح", liters: 12, notes: "" },
+      { id: "cow-1-pm", cowId: "cow-1", date: "2026-12-05", session: "عصر", liters: 13, notes: "" },
+      { id: "cow-2-day", cowId: "cow-2", date: "2026-12-05", session: "کل روز", liters: 20, notes: "" },
+    );
+    expect(dailyMilk(farm, "2026-12-05")).toBe(45);
+  });
+
+  it("uses the farm-wide daily total when no individual cow records exist", () => {
+    const farm = emptyFarm();
+    farm.milk.push({ id: "farm-day", cowId: "", date: "2026-12-06", session: "کل روز", liters: 240, notes: "" });
+    expect(dailyMilk(farm, "2026-12-06")).toBe(240);
+  });
+});
 
 describe("inventory movement integrity", () => {
   it("keeps stock movements linked to existing ingredients", () => {
