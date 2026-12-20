@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { validateFarm, emptyFarm, cattleSchema, penSchema, cowMilkTrend, dailyMilk, produceConcentrateBatch, isUntouchedFarm, supplierQuoteSchema, healthKinds, pushFarmHistory, transferCattle } from "./farm-model";
-import { normalizeImportedDate } from "./farm-import";
+import { normalizeImportedDate, mapRows } from "./farm-import";
 import { buildReminderCalendar } from "./farm-calendar";
 
 const seed = JSON.parse(
@@ -236,5 +236,43 @@ describe("undo history limit", () => {
     expect(history).toHaveLength(30);
     expect(history[0]?.revision).toBe(5);
     expect(history.at(-1)?.revision).toBe(34);
+  });
+});
+
+
+describe("validated cattle import mapping", () => {
+  it("maps selected spreadsheet columns and converts Jalali dates", () => {
+    const farm = emptyFarm();
+    const result = mapRows(
+      [{ "پلاک دام": " ۲۴۱ ", "جنس": "ماده", "تولد": "۱۴۰۱/۰۱/۰۱", "گروه دام": "پرتولید" }],
+      "import-hash",
+      { tag: "پلاک دام", sex: "جنس", birthDate: "تولد", group: "گروه دام" },
+      farm,
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.cattle).toHaveLength(1);
+    expect(result.cattle[0]?.tag).toBe("۲۴۱");
+    expect(result.cattle[0]?.sex).toBe("ماده");
+    expect(result.cattle[0]?.birthDate).toBe("2022-03-21");
+    expect(result.cattle[0]?.group).toBe("پرتولید");
+  });
+
+  it("rejects duplicate tags and unknown pen references without importing rows", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "pen-a", name: "بهاربند الف" }));
+    farm.cattle.push(cattleSchema.parse({ id: "existing-cow", tag: "100", penId: "pen-a" }));
+    const result = mapRows(
+      [
+        { tag: "100", penId: "pen-a" },
+        { tag: "101", penId: "missing-pen" },
+      ],
+      "another-hash",
+      {},
+      farm,
+    );
+    expect(result.cattle).toHaveLength(0);
+    expect(result.errors).toHaveLength(2);
+    expect(result.errors[0]).toContain("پلاک یا شناسه تکراری");
+    expect(result.errors[1]).toContain("بهاربند missing-pen موجود نیست");
   });
 });
