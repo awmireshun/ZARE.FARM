@@ -15,7 +15,7 @@ export function Reports(){
  const liters=trend.reduce((s,d)=>s+d.liters,0);
  const estimatedMilkValue=liters*farm.settings.milkPrice;
  const recordedSales=farm.sales.reduce((s,x)=>s+x.liters*x.pricePerLiter,0);
- const feed=farm.rations.reduce((s,r)=>s+rationCost(farm,r).cost,0);
+ const feed=farm.rations.filter(r=>r.penId).reduce((s,r)=>s+rationCost(farm,r).cost,0);
  const treatment=farm.events.reduce((s,e)=>s+e.cost,0);
  const otherExpenses=farm.expenses.reduce((s,e)=>s+e.amount,0);
  const costs=feed+treatment+otherExpenses;
@@ -25,7 +25,7 @@ export function Reports(){
   ...farm.sales.map(x=>({id:x.id,date:x.date,type:'فروش شیر',description:x.buyer||'خریدار ثبت‌نشده',amount:x.liters*x.pricePerLiter,detail:`${num(x.liters)} لیتر × ${num(x.pricePerLiter)} تومان`})),
   ...farm.expenses.map(x=>({id:x.id,date:x.date,type:'هزینه',description:x.category,amount:-x.amount,detail:x.notes||'—'})),
   ...farm.events.filter(x=>x.cost>0).map(x=>({id:x.id,date:x.date,type:'هزینه درمان',description:x.kind,amount:-x.cost,detail:x.detail||x.medicine||'—'})),
-  ...farm.rations.map(x=>({id:x.id,date:x.date,type:'هزینه جیره',description:x.name,amount:-rationCost(farm,x).cost,detail:farm.pens.find(p=>p.id===x.penId)?.name||'فرمول بدون بهاربند'})),
+  ...farm.rations.filter(x=>x.penId).map(x=>({id:x.id,date:x.date,type:'هزینه جیره',description:x.name,amount:-rationCost(farm,x).cost,detail:farm.pens.find(p=>p.id===x.penId)?.name||'فرمول بدون بهاربند'})),
  ].sort((a,b)=>b.date.localeCompare(a.date));
  return <><PageHeader title="گزارش‌های مزرعه" subtitle="فروش و هزینه واقعی ثبت‌شده در کنار ارزش تخمینی تولید."/>
  <div className="summary-grid"><div className="panel"><small>فروش ثبت‌شده شیر</small><div className="kpi-number">{num(recordedSales)}<small>تومان</small></div></div><div className="panel"><small>هزینه‌های ثبت‌شده</small><div className="kpi-number">{num(costs)}<small>تومان</small></div></div><div className="panel"><small>مانده بر اساس ثبت‌ها</small><div className="kpi-number">{num(balance)}<small>تومان</small></div></div></div>
