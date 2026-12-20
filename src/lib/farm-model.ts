@@ -76,3 +76,8 @@ export function addDays(date: string, days: number) { const d=new Date(date+'T12
 export function isUntouchedFarm(f: Farm) {
  return !f.cattle.length && !f.pens.length && !f.milk.length && !f.events.length && !f.ingredients.length && !f.rations.length && !f.stockMovements.length && !f.supplierQuotes.length && !f.sales.length && !f.expenses.length && !f.staff.length && !f.imports.length && !f.sources.length && !f.activity.length;
 }
+
+export const FARM_HISTORY_LIMIT = 30;
+export function pushFarmHistory(stack: Farm[], snapshot: Farm) {
+ return [...stack, snapshot].slice(-FARM_HISTORY_LIMIT);
+}
