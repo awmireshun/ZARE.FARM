@@ -20,7 +20,8 @@ export function Reports(){
  const liters=trend.reduce((s,d)=>s+d.liters,0);
  const estimatedMilkValue=liters*farm.settings.milkPrice;
  const recordedSales=farm.sales.reduce((s,x)=>s+x.liters*x.pricePerLiter,0);
- const exitProceeds=farm.cattle.filter(c=>c.exitDate&&c.exitPrice>0).reduce((s,c)=>s+c.exitPrice,0);
+ const exitEvents=farm.events.filter(e=>e.kind==='خروج دام'&&e.amount>0);
+ const exitProceeds=exitEvents.reduce((s,e)=>s+e.amount,0);
  const feed=farm.rations.filter(r=>r.penId).reduce((s,r)=>s+rationCost(farm,r).cost,0);
  const treatment=farm.events.reduce((s,e)=>s+e.cost,0);
  const otherExpenses=farm.expenses.reduce((s,e)=>s+e.amount,0);
@@ -33,7 +34,7 @@ export function Reports(){
  const transactions=[
   ...farm.sales.map(x=>({id:x.id,date:x.date,type:'فروش شیر',description:x.buyer||'خریدار ثبت‌نشده',amount:x.liters*x.pricePerLiter,detail:`${num(x.liters)} لیتر × ${num(x.pricePerLiter)} تومان`})),
   ...farm.expenses.map(x=>({id:x.id,date:x.date,type:'هزینه',description:x.category,amount:-x.amount,detail:x.notes||'—'})),
-  ...farm.cattle.filter(x=>x.exitDate&&x.exitPrice>0).map(x=>({id:`exit-${x.id}`,date:x.exitDate||today(),type:x.exitReason==='تلف شدن'?'غرامت دام':'فروش دام',description:`دام پلاک ${x.tag} • ${x.exitDestination||'مقصد ثبت‌نشده'}`,amount:x.exitPrice,detail:x.exitReason||'خروج دام'})),
+  ...exitEvents.map(x=>({id:x.id,date:x.date,type:x.detail.startsWith('تلف شدن')?'غرامت دام':'فروش دام',description:`دام پلاک ${farm.cattle.find(c=>c.id===x.cowId)?.tag??'—'}`,amount:x.amount,detail:x.detail||'خروج دام'})),
   ...farm.events.filter(x=>x.cost>0).map(x=>({id:x.id,date:x.date,type:'هزینه درمان',description:x.kind,amount:-x.cost,detail:x.detail||x.medicine||'—'})),
   ...purchaseRows.map(x=>({id:x.id,date:x.paymentStatus==='تسویه‌شده'&&x.paymentTerm!=='نقدی'?(x.settledDate||x.date):x.date,type:x.paymentStatus==='بدهی باز'?'خرید اعتباری (تعهد پرداخت)':'خرید خوراک',description:farm.ingredients.find(i=>i.id===x.ingredientId)?.name||'ماده خوراک',amount:x.paymentStatus==='بدهی باز'?0:-(x.quantity*x.unitPrice),detail:`${num(x.quantity)} کیلوگرم × ${num(x.unitPrice)} تومان • ${x.supplier||'تأمین‌کننده ثبت‌نشده'} • ${x.paymentTerm} • ${x.paymentStatus}`})),
   ...farm.rations.filter(x=>x.penId).map(x=>({id:x.id,date:x.date,type:'ارزش خوراک مصرفی (غیرنقدی)',description:x.name,amount:-rationCost(farm,x).cost,detail:farm.pens.find(p=>p.id===x.penId)?.name||'فرمول بدون بهاربند'})),
