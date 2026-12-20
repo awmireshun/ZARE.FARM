@@ -218,6 +218,19 @@ describe("daily pen ration consumption", () => {
   });
 });
 
+describe("unknown pen normalization", () => {
+  it("creates or reuses the unknown pen for every unassigned cow", () => {
+    const farm = emptyFarm();
+    farm.cattle.push(cattleSchema.parse({ id: "cow1", tag: "101" }), cattleSchema.parse({ id: "cow2", tag: "102" }));
+    const normalized = validateFarm(farm);
+    const unknown = normalized.pens.find(p => p.name === "نامشخص");
+    expect(unknown).toBeDefined();
+    expect(normalized.cattle.every(c => c.penId === unknown?.id)).toBe(true);
+    const again = validateFarm(normalized);
+    expect(again.pens.filter(p => p.name === "نامشخص")).toHaveLength(1);
+  });
+});
+
 describe("validated pen transfers", () => {
   it("moves only cows whose pen changes and records each reason", () => {
     const farm = emptyFarm();
