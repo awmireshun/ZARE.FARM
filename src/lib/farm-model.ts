@@ -50,13 +50,14 @@ export function validateFarm(input: unknown): Farm {
 export function transferCattle(f:Farm,cowIds:string[],destinationPenId:string,date:string,reason:string):Farm {
  const selected=[...new Set(cowIds)];
  if(!selected.length) throw new Error('هیچ دامی برای انتقال انتخاب نشده است');
- if(destinationPenId&&!f.pens.some(p=>p.id===destinationPenId)) throw new Error('بهاربند مقصد پیدا نشد');
+ const targetPenId=destinationPenId||f.pens.find(p=>p.name==='نامشخص')?.id||f.pens[0]?.id||'';
+ if(!targetPenId||!f.pens.some(p=>p.id===targetPenId)) throw new Error('ابتدا یک بهاربند مقصد بسازید');
  const cows=selected.map(id=>f.cattle.find(c=>c.id===id));
  if(cows.some(c=>!c||c.archived)) throw new Error('یکی از دام‌های انتخابی فعال نیست یا پیدا نشد');
- const changed=cows.filter((c):c is Cow=>Boolean(c)&&c!.penId!==destinationPenId);
+ const changed=cows.filter((c):c is Cow=>Boolean(c)&&c!.penId!==targetPenId);
  if(!changed.length) throw new Error('همه دام‌های انتخابی از قبل در همین بهاربند هستند');
- const events=changed.map(c=>eventSchema.parse({id:uid(),cowId:c.id,kind:'انتقال بهاربند',date,dueDate:'',detail:`${f.pens.find(p=>p.id===c.penId)?.name||'بدون بهاربند'} ← ${f.pens.find(p=>p.id===destinationPenId)?.name||'بدون بهاربند'} | ${reason}`,penId:destinationPenId,medicine:'',cost:0,done:true,attemptNo:0,result:'',calfCount:0,calfStatus:'نامشخص',amount:0}));
- return validateFarm({...f,cattle:f.cattle.map(c=>changed.some(x=>x.id===c.id)?{...c,penId:destinationPenId}:c),events:[...f.events,...events]});
+ const events=changed.map(c=>eventSchema.parse({id:uid(),cowId:c.id,kind:'انتقال بهاربند',date,dueDate:'',detail:`${f.pens.find(p=>p.id===c.penId)?.name||'نامشخص'} ← ${f.pens.find(p=>p.id===targetPenId)?.name||'نامشخص'} | ${reason}`,penId:targetPenId,medicine:'',cost:0,done:true,attemptNo:0,result:'',calfCount:0,calfStatus:'نامشخص',amount:0}));
+ return validateFarm({...f,cattle:f.cattle.map(c=>changed.some(x=>x.id===c.id)?{...c,penId:targetPenId}:c),events:[...f.events,...events]});
 }
 
 export function dailyMilk(f: Farm, date: string) { const rows=f.milk.filter(m=>m.date===date);const cowRows=rows.filter(m=>m.cowId);if(cowRows.length){const byCow=new Map<string,Milk[]>();for(const row of cowRows)byCow.set(row.cowId,[...(byCow.get(row.cowId)??[]),row]);return [...byCow.values()].reduce((total,day)=>{const detailed=day.filter(m=>m.session!=='کل روز');return total+(detailed.length?detailed:day).reduce((sum,m)=>sum+m.liters,0);},0);}const detailed=rows.filter(m=>m.session!=='کل روز');return (detailed.length?detailed:rows).reduce((sum,m)=>sum+m.liters,0); }
