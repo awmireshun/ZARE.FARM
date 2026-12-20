@@ -67,3 +67,14 @@ describe("per-cow milk trend", () => {
     ]);
   });
 });
+
+
+describe("inventory movement integrity", () => {
+  it("keeps stock movements linked to existing ingredients", () => {
+    const farm = emptyFarm();
+    farm.ingredients.push({ id: "feed-1", name: "جو", stock: 120, price: 50000, category: "اقلام اولیه" });
+    farm.stockMovements.push({ id: "move-1", ingredientId: "feed-1", date: "2026-12-20", kind: "ورود", quantity: 120, unitPrice: 50000, notes: "خرید انبار" });
+    expect(validateFarm(farm).stockMovements).toHaveLength(1);
+    expect(() => validateFarm({ ...farm, stockMovements: [{ ...farm.stockMovements[0]!, ingredientId: "missing" }] })).toThrow("ماده خوراک گردش انبار پیدا نشد");
+  });
+});
