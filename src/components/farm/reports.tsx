@@ -26,7 +26,7 @@ export function Reports(){
  const purchases=farm.stockMovements.filter(x=>x.kind==='ورود'&&x.notes.startsWith('خرید')).reduce((sum,x)=>sum+x.quantity*x.unitPrice,0);
  const costs=treatment+otherExpenses+purchases;
  const balance=recordedSales-costs;
- const exportCsv=(rows:Record<string,unknown>[],headers:string[],filename:string)=>void deliverFile(new Blob([String.fromCharCode(65279)+Papa.unparse(rows.length?rows:[headers])],{type:'text/csv;charset=utf-8'}),filename);
+ const exportCsv=(rows:Record<string,unknown>[],headers:string[],filename:string)=>void deliverFile(new Blob([String.fromCharCode(65279)+Papa.unparse({fields:headers,data:rows})],{type:'text/csv;charset=utf-8'}),filename);
  const transactions=[
   ...farm.sales.map(x=>({id:x.id,date:x.date,type:'فروش شیر',description:x.buyer||'خریدار ثبت‌نشده',amount:x.liters*x.pricePerLiter,detail:`${num(x.liters)} لیتر × ${num(x.pricePerLiter)} تومان`})),
   ...farm.expenses.map(x=>({id:x.id,date:x.date,type:'هزینه',description:x.category,amount:-x.amount,detail:x.notes||'—'})),
