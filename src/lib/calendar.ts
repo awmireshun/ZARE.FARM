@@ -1,6 +1,6 @@
 import type { Cow, Event } from './farm-model';
 
-const escapeICS=(value:string)=>value.replace(/\\\\/g,'\\\\\\\\').replace(/\r?\n/g,'\\\\n').replace(/,/g,'\\\\,').replace(/;/g,'\\\\;');
+const escapeICS=(value:string)=>value.replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
 
 export function buildFarmCalendar(events:Event[],cattle:Cow[],now=new Date()){
  const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
@@ -13,5 +13,5 @@ export function buildFarmCalendar(events:Event[],cattle:Cow[],now=new Date()){
   lines.push('BEGIN:VEVENT',`UID:${e.id}@zarefarm`,`DTSTAMP:${stamp}`,`DTSTART:${day}T090000`,`DTEND:${day}T093000`,`SUMMARY:${escapeICS(summary)}`,`DESCRIPTION:${escapeICS(e.detail||e.kind)}`,'BEGIN:VALARM','TRIGGER:-PT30M','ACTION:DISPLAY',`DESCRIPTION:${escapeICS(summary)}`,'END:VALARM','END:VEVENT');
  }
  lines.push('END:VCALENDAR');
- return lines.join('\\r\\n');
+ return lines.join('\r\n');
 }
