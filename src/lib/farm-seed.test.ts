@@ -126,8 +126,8 @@ describe("concentrate batch production", () => {
   it("scales a recipe, consumes raw stock and creates a priced concentrate item", () => {
     const farm = emptyFarm();
     farm.ingredients.push(
-      { id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 100, price: 50 },
-      { id: "soy", name: "سویا", category: "مکمل", stock: 50, price: 100 },
+      { id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 100, stockKnown: true, price: 50 },
+      { id: "soy", name: "سویا", category: "مکمل", stock: 50, stockKnown: true, price: 100 },
     );
     const recipe = { id: "recipe-1", name: "کنسانتره شیری", penId: "", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 3 }, { ingredientId: "soy", kg: 1 }], stockDeducted: false };
     const next = produceConcentrateBatch(farm, recipe, 20, "2026-12-20");
@@ -140,7 +140,7 @@ describe("concentrate batch production", () => {
 
   it("refuses production when raw ingredient stock is insufficient", () => {
     const farm = emptyFarm();
-    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, price: 50 });
+    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, stockKnown: true, price: 50 });
     const recipe = { id: "recipe-2", name: "کنسانتره", penId: "", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 2 }], stockDeducted: false };
     expect(() => produceConcentrateBatch(farm, recipe, 10, "2026-12-20")).toThrow("موجودی ذرت کافی نیست");
   });
@@ -279,6 +279,7 @@ describe("undo history limit", () => {
 describe("validated cattle import mapping", () => {
   it("maps selected spreadsheet columns and converts Jalali dates", () => {
     const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "unknown", name: "نامشخص" }));
     const result = mapRows(
       [{ "پلاک دام": " ۲۴۱ ", "جنس": "ماده", "تولد": "۱۴۰۱/۰۱/۰۱", "گروه دام": "پرتولید" }],
       "import-hash",
@@ -326,8 +327,8 @@ describe("daily pen ration consumption", () => {
   it("deducts each ingredient once and records the actual daily movement", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
-    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 10, price: 100 });
-    farm.ingredients.push({ id: "soy", name: "سویا", category: "اقلام اولیه", stock: 8, price: 200 });
+    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 10, stockKnown: true, price: 100 });
+    farm.ingredients.push({ id: "soy", name: "سویا", category: "اقلام اولیه", stock: 8, stockKnown: true, price: 200 });
     farm.rations.push(rationSchema.parse({ id: "ration1", name: "جیره پرشیر", penId: "p1", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 2 }, { ingredientId: "soy", kg: 1 }] }));
     const next = consumePenRationForDay(farm, "ration1", "2026-12-20");
     expect(next.ingredients.find(i => i.id === "corn")?.stock).toBe(8);
@@ -341,7 +342,7 @@ describe("daily pen ration consumption", () => {
   it("does not partially deduct a ration when any ingredient stock is insufficient", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "p1", name: "پرشیر" }));
-    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, price: 100 });
+    farm.ingredients.push({ id: "corn", name: "ذرت", category: "اقلام اولیه", stock: 1, stockKnown: true, price: 100 });
     farm.rations.push(rationSchema.parse({ id: "ration1", name: "جیره پرشیر", penId: "p1", date: "2026-12-20", items: [{ ingredientId: "corn", kg: 2 }] }));
     expect(() => consumePenRationForDay(farm, "ration1", "2026-12-20")).toThrow("موجودی ذرت کافی نیست");
     expect(farm.ingredients[0]?.stock).toBe(1);
