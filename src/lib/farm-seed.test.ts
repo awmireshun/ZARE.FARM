@@ -193,6 +193,14 @@ describe("validated pen transfers", () => {
     expect(next.events).toHaveLength(1);
     expect(next.events[0]?.detail).toContain("تفکیک گروه");
   });
+  it("sends an empty destination to the named unknown pen instead of creating an unassigned group", () => {
+    const farm = emptyFarm();
+    farm.pens.push(penSchema.parse({ id: "p1", name: "بهاربند یک" }), penSchema.parse({ id: "unknown", name: "نامشخص" }));
+    farm.cattle.push(cattleSchema.parse({ id: "cow1", tag: "101", penId: "p1" }));
+    const next = transferCattle(farm, ["cow1"], "", "2026-12-20", "ثبت در گروه نامشخص");
+    expect(next.cattle[0]?.penId).toBe("unknown");
+    expect(next.events[0]?.detail).toContain("نامشخص");
+  });
   it("rejects a no-op move and an unknown destination pen", () => {
     const farm = emptyFarm();
     farm.pens.push(penSchema.parse({ id: "p1", name: "بهاربند یک" }));
