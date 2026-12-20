@@ -1,0 +1,6 @@
+import type { ReactNode } from 'react';
+import { Plus, ArrowUpLeft, Inbox } from 'lucide-react';
+import { Link } from '@tanstack/react-router';
+export function PageHeader({title,subtitle,action,onAction}:{title:string;subtitle:string;action?:string;onAction?:()=>void}){return <div className="page-heading"><div><div className="eyebrow">ZARE FARM / مدیریت مزرعه</div><h1>{title}</h1><p>{subtitle}</p></div>{action&&<button className="button primary" onClick={onAction}><Plus size={18}/>{action}</button>}</div>;}
+export function Empty({title,description,action,onAction,icon}:{title:string;description:string;action?:string;onAction?:()=>void;icon?:ReactNode}){return <div className="empty"><span className="empty-icon">{icon??<Inbox size={28}/>}</span><h3>{title}</h3><p>{description}</p>{action&&<button className="button" onClick={onAction}><Plus size={16}/>{action}</button>}</div>;}
+export function Panel({title,subtitle,children,link,className=''}:{title:string;subtitle?:string;children:ReactNode;link?:'/herd'|'/milk'|'/pens'|'/reproduction'|'/health';className?:string}){return <section className={'panel '+className}><div className="panel-heading"><div><h2>{title}</h2>{subtitle&&<p>{subtitle}</p>}</div>{link&&<Link to={link} className="text-link">مشاهده همه <ArrowUpLeft size={15}/></Link>}</div>{children}</section>;}
