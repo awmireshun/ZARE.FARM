@@ -10,9 +10,10 @@ export const rationSchema = z.object({ ...base, name: z.string().min(1), penId: 
 export const stockMovementSchema = z.object({ ...base, ingredientId: id, date: z.string().min(1), kind: z.enum(['ورود','مصرف','اصلاح']), quantity: z.number().nonnegative(), unitPrice: z.number().nonnegative().default(0), supplier: z.string().default(''), paymentTerm: z.enum(['نقدی','۱ ماهه','۲ ماهه','۳ ماهه','۶ ماهه']).default('نقدی'), paymentStatus: z.enum(['تسویه‌شده','بدهی باز']).default('تسویه‌شده'), settledDate: z.string().default(''), notes: z.string().default('') });
 export const supplierQuoteSchema = z.object({ ...base, ingredientId: id, supplier: z.string().min(1), date: z.string().min(1), unitPrice: z.number().nonnegative(), freightPerKg: z.number().nonnegative().default(0), paymentTerm: z.enum(['نقدی','۱ ماهه','۲ ماهه','۳ ماهه','۶ ماهه']).default('نقدی'), validUntil: z.string().default(''), region: z.string().default(''), notes: z.string().default('') });
 export const saleSchema = z.object({ ...base, date: z.string().min(1), liters: z.number().positive(), pricePerLiter: z.number().nonnegative(), buyer: z.string().default(''), notes: z.string().default('') });
+export const milkPaymentSchema = z.object({ ...base, date: z.string().min(1), period: z.string().regex(/^\\d{4}-\\d{2}$/), amount: z.number().positive(), reference: z.string().default(''), notes: z.string().default('') });
 export const expenseSchema = z.object({ ...base, date: z.string().min(1), category: z.string().min(1), amount: z.number().nonnegative(), notes: z.string().default('') });
 export const staffSchema = z.object({ ...base, name: z.string().min(1), role: z.string().default('کارمند'), phone: z.string().default(''), active: z.boolean().default(true), notes: z.string().default('') });
-export const farmSchema = z.object({ version: z.literal(1), revision: z.number().int().nonnegative().default(0), cattle: z.array(cattleSchema), pens: z.array(penSchema), milk: z.array(milkSchema), events: z.array(eventSchema), ingredients: z.array(ingredientSchema), rations: z.array(rationSchema), stockMovements: z.array(stockMovementSchema).default([]), supplierQuotes: z.array(supplierQuoteSchema).default([]), sales: z.array(saleSchema).default([]), expenses: z.array(expenseSchema).default([]), staff: z.array(staffSchema).default([]), imports: z.array(z.string()).default([]), sources: z.array(z.unknown()).default([]), activity: z.array(z.object({ id, text: z.string(), date: z.string() })).default([]), settings: z.object({ farmName: z.string().default('دامداری زارع'), milkPrice: z.number().nonnegative().default(0) }).default({ farmName: 'دامداری زارع', milkPrice: 0 }) });
+export const farmSchema = z.object({ version: z.literal(1), revision: z.number().int().nonnegative().default(0), cattle: z.array(cattleSchema), pens: z.array(penSchema), milk: z.array(milkSchema), events: z.array(eventSchema), ingredients: z.array(ingredientSchema), rations: z.array(rationSchema), stockMovements: z.array(stockMovementSchema).default([]), supplierQuotes: z.array(supplierQuoteSchema).default([]), sales: z.array(saleSchema).default([]), milkPayments: z.array(milkPaymentSchema).default([]), expenses: z.array(expenseSchema).default([]), staff: z.array(staffSchema).default([]), imports: z.array(z.string()).default([]), sources: z.array(z.unknown()).default([]), activity: z.array(z.object({ id, text: z.string(), date: z.string() })).default([]), settings: z.object({ farmName: z.string().default('دامداری زارع'), milkPrice: z.number().nonnegative().default(0) }).default({ farmName: 'دامداری زارع', milkPrice: 0 }) });
 export type Farm = z.infer<typeof farmSchema>;
 export type Cow = z.infer<typeof cattleSchema>;
 export type Pen = z.infer<typeof penSchema>;
@@ -23,6 +24,7 @@ export type Ration = z.infer<typeof rationSchema>;
 export type StockMovement = z.infer<typeof stockMovementSchema>;
 export type SupplierQuote = z.infer<typeof supplierQuoteSchema>;
 export type Sale = z.infer<typeof saleSchema>;
+export type MilkPayment = z.infer<typeof milkPaymentSchema>;
 export type Expense = z.infer<typeof expenseSchema>;
 export type Staff = z.infer<typeof staffSchema>;
 export const groups = ['پرتولید', 'کم‌تولید', 'شکم اول', 'خشک', 'تلیسه', 'گوساله', 'گوساله نر', 'پرواری', 'نامشخص'];
@@ -43,7 +45,7 @@ export function validateFarm(input: unknown): Farm {
  let unknownPen=pens.find(p=>p.name==='نامشخص');
  if(unassigned&&!unknownPen){unknownPen=penSchema.parse({id:uid(),name:'نامشخص'});pens=[...pens,unknownPen];}
  if(unknownPen)cattle=cattle.map(c=>c.penId?c:{...c,penId:unknownPen!.id});
- for (const list of [cattle, pens, f.milk, f.events, ingredients, f.rations, f.stockMovements, f.supplierQuotes, f.sales, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
+ for (const list of [cattle, pens, f.milk, f.events, ingredients, f.rations, f.stockMovements, f.supplierQuotes, f.sales, f.milkPayments, f.expenses, f.staff]) { const seen = new Set<string>(); for (const row of list) { if(seen.has(row.id)) throw new Error('شناسه تکراری در داده‌ها'); seen.add(row.id); } }
  const tags = new Set<string>(); for (const c of cattle) { const t = normalizeTag(c.tag); if (!t || tags.has(t)) throw new Error('شماره پلاک تکراری یا خالی است'); tags.add(t); if(c.penId && !pens.some(p=>p.id===c.penId)) throw new Error('بهاربند دام پیدا نشد'); }
  for (const m of f.milk) if(m.cowId && !cattle.some(c=>c.id===m.cowId)) throw new Error('دام رکورد شیر پیدا نشد');
  for (const e of f.events) { if(e.cowId && !cattle.some(c=>c.id===e.cowId)) throw new Error('دام رویداد پیدا نشد'); if(e.penId && !pens.some(p=>p.id===e.penId)) throw new Error('بهاربند رویداد پیدا نشد'); }
@@ -115,7 +117,7 @@ export function consumePenRationForDay(f:Farm,rationId:string,date:string):Farm 
 export function addDays(date: string, days: number) { const d=new Date(date+'T12:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
 // Only a truly empty installation may receive the bundled legacy seed.
 export function isUntouchedFarm(f: Farm) {
- return !f.cattle.length && !f.pens.length && !f.milk.length && !f.events.length && !f.ingredients.length && !f.rations.length && !f.stockMovements.length && !f.supplierQuotes.length && !f.sales.length && !f.expenses.length && !f.staff.length && !f.imports.length && !f.sources.length && !f.activity.length;
+ return !f.cattle.length && !f.pens.length && !f.milk.length && !f.events.length && !f.ingredients.length && !f.rations.length && !f.stockMovements.length && !f.supplierQuotes.length && !f.sales.length && !f.milkPayments.length && !f.expenses.length && !f.staff.length && !f.imports.length && !f.sources.length && !f.activity.length;
 }
 
 export const FARM_HISTORY_LIMIT = 30;
