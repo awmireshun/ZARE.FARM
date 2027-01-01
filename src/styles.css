@@ -333,3 +333,53 @@ tbody tr:hover{background:var(--secondary)!important}
  .mobile-bottom{height:calc(64px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
 }
 @media(prefers-reduced-motion:reduce){.farm-app *{transition:none!important}}
+
+
+/* ZARE.app closer mobile-first finishing pass */
+@media(max-width:720px){
+  .workspace{width:100%;margin-right:0}
+  .topbar{height:54px;padding:0 14px}
+  .topbar-end{gap:9px}
+  .topbar-end .local-status,.topbar-end .small-avatar{display:none}
+  main{padding:16px 14px calc(88px + env(safe-area-inset-bottom))}
+  .page-heading{align-items:center;margin-bottom:14px;gap:8px}
+  .page-heading h1{font-size:19px;letter-spacing:0;margin:2px 0}
+  .page-heading p{font-size:10px}
+  .page-heading .eyebrow{font-size:10px}
+  .date-chip{font-size:10px;padding:7px 9px;white-space:nowrap}
+  .welcome-banner{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
+  .kpi-card{padding:11px;border-radius:10px}
+  .kpi-icon{width:31px;height:31px;border-radius:9px}
+  .kpi-number{font-size:22px;margin:5px 0}
+  .kpi-caption{font-size:9px;line-height:1.5}
+  .quick-actions{margin-bottom:12px}
+  .quick-actions a{border-radius:9px;min-height:54px}
+  .herd-overview,.herd-stat,.panel,.kpi-card{border-radius:10px}
+  .herd-overview{padding:12px;margin:10px 0 12px}
+  .herd-stat{min-height:96px;padding:10px}
+  .herd-stat-icon{width:30px;height:30px;border-radius:8px}
+  .herd-stat>b{font-size:21px}
+  .herd-stat small{font-size:9px}
+  .dashboard-grid{grid-template-columns:1fr;gap:0}
+  .panel{padding:13px;margin-bottom:10px}
+  .panel-heading h2,.section-heading h2{font-size:13px}
+  .production-panel,.setup-panel{min-height:0}
+  .real-chart{overflow:hidden}
+  .mobile-bottom{border-radius:14px 14px 0 0}
+  .workspace footer{display:none}
+}
+@media(min-width:721px){
+  .welcome-banner{min-height:158px;padding:20px 24px;border-radius:14px}
+  .welcome-copy h2{font-size:21px}
+  .banner-art{height:125px}
+  .art-ring{width:130px;height:130px}
+  .ring-two{width:104px;height:104px}
+  .art-grid{width:125px;height:100px}
+}
+.panel,.kpi-card,.herd-overview,.herd-stat,.welcome-banner,.farm-dialog{border-radius:10px}
+.button,.date-chip,.farm-picker,.help-card,.quick-actions a,.nav-item{border-radius:9px}
+.herd-overview .herd-stat .herd-stat-icon{background:var(--secondary)!important;color:var(--primary)!important}
+.herd-overview .age-band-0,.herd-overview .age-band-1,.herd-overview .age-band-2,.herd-overview .age-band-3,.herd-overview .age-band-4{background:var(--primary)!important}
+.quick-actions a{background:var(--card)!important;color:var(--primary)!important;border-color:var(--border)!important}
+.quick-actions a:hover{background:var(--secondary)!important;border-color:var(--primary)!important}
