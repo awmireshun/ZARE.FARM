@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Milk as MilkIcon, Pencil, Trash2, Plus, Wallet } from 'lucide-react';
+import { Milk as MilkIcon, Pencil, Trash2, Plus } from 'lucide-react';
 import { useFarm } from './provider';
 import { PageHeader,Empty,Panel } from './common';
 import { RecordForm } from './form';
